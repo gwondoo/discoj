@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import type {Discoj, View} from '../discoj.ts';
 import {Icon} from './icons.tsx';
 import {thumbnailUrl} from '../lib/thumbnail.ts';
@@ -31,6 +31,25 @@ function Sleeve({title, url}: {title: string, url: string}) {
 
 export function Crate({view, app}: {view: View, app: Discoj}) {
   const [link, setLink] = useState('');
+  const form = useRef<HTMLFormElement>(null);
+  // The pinned mobile button stands in for the form only while the form is off screen, and
+  // steps aside while the transport row is on screen so it never covers play.
+  const [anchorInView, setAnchorInView] = useState(true);
+  useEffect(() => {
+    const targets = [form.current, document.querySelector('.player .transport')].filter(Boolean) as Element[];
+    if (!targets.length || !('IntersectionObserver' in window)) return;
+    const seen = new Map<Element, boolean>();
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) seen.set(entry.target, entry.isIntersecting);
+      setAnchorInView([...seen.values()].some(Boolean));
+    });
+    targets.forEach(target => observer.observe(target));
+    return () => observer.disconnect();
+  }, []);
+  const openRequest = () => {
+    form.current?.scrollIntoView({behavior: 'smooth', block: 'center'});
+    form.current?.querySelector('input')?.focus({preventScroll: true});
+  };
   const items = view.snapshot?.items ?? [];
   const current = view.current;
 
@@ -45,7 +64,7 @@ export function Crate({view, app}: {view: View, app: Discoj}) {
         <h2 id="crate-heading"><Icon name="queue"/>레코드 상자</h2>
         <button className="text-button" disabled={!view.authenticated || view.busy} onClick={app.manualRefresh}><Icon name="refresh"/>새로고침</button>
       </div>
-      <form className="request" onSubmit={submit}>
+      <form className="request" ref={form} onSubmit={submit}>
         <Icon name="link"/>
         <input id="request-link" type="url" value={link} onChange={event => setLink(event.target.value)}
           aria-label="신청할 유튜브 영상 링크" placeholder="유튜브 링크로 곡 신청"
@@ -74,6 +93,7 @@ export function Crate({view, app}: {view: View, app: Discoj}) {
       ) : (
         <p className="empty">상자가 비어 있어요. 첫 신청곡을 넣어주세요!</p>
       )}
+      <button type="button" className="request-fab" hidden={anchorInView || !view.canEdit} onClick={openRequest}><Icon name="plus"/>곡 신청</button>
       {view.snapshot && <div className="crate-foot"><button className="text-button playlist-link" onClick={() => app.openYouTube(view.snapshot?.playlistUrl)}>유튜브 재생목록 열기 <Icon name="external"/></button></div>}
     </section>
   );

@@ -1,3 +1,4 @@
+import {useEffect, useRef, useState} from 'react';
 import type {Discoj, View} from '../discoj.ts';
 import {DjBooth} from './DjBooth.tsx';
 import {Dialogue} from './Dialogue.tsx';
@@ -23,6 +24,17 @@ const statusLines: Record<Status, string> = {
 
 
 export function Player({view, app}: {view: View, app: Discoj}) {
+  const [more, setMore] = useState(false);
+  const transport = useRef<HTMLDivElement>(null);
+  // Same closing rules as the volume pop-up: a press outside or Escape.
+  useEffect(() => {
+    if (!more) return;
+    const outside = (event: PointerEvent) => { if (!transport.current?.contains(event.target as Node)) setMore(false); };
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape' && !event.defaultPrevented) setMore(false); };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', escape);
+    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); };
+  }, [more]);
   const {current, loading, status, scene, canControl, notice} = view;
   const disconnected = status === 'disconnected';
   // Short confirmations go to the phone toast; the dialogue keeps statuses and errors.
@@ -60,19 +72,24 @@ export function Player({view, app}: {view: View, app: Discoj}) {
         <p className="mini-meta" aria-hidden="true"><Icon name={view.volume === 0 ? 'mute' : 'volume'}/>{view.volume}%<span>· 눌러서 열면 조작할 수 있어요</span></p>
       </div>
       <Progress view={view} app={app}/>
-      {/* Secondary actions sit at the ends of the transport row, like a music app: repeat left, volume right. */}
-      <div className="transport" role="group" aria-label="재생 컨트롤">
-        <button className="round side repeat" disabled={!canControl} aria-pressed={repeatOne}
-          onClick={() => app.control('repeat', repeatOne ? 'all' : 'one')}
-          aria-label={repeatOne ? '한 곡 반복 중' : '전체 반복 중'} title={repeatOne ? '한 곡 반복 중 · 누르면 전체 반복' : '전체 반복 중 · 누르면 한 곡 반복'}>
-          <Icon name="repeat"/>{repeatOne && <b className="repeat-one" aria-hidden="true">1</b>}
-        </button>
+      {/* First-class actions are previous/play/next (DESIGN-v2.md 1.2). Repeat and volume sit at the row's
+          ends on wide screens and fold into ⋯ on narrow ones (2.2). */}
+      <div className="transport" ref={transport} role="group" aria-label="재생 컨트롤">
         <button className="round" disabled={!canControl} onClick={() => app.control('previous')} aria-label="이전곡" title="이전곡"><Icon name="previous"/></button>
         {playing
           ? <button className="round main" disabled={!canControl} onClick={() => app.control('pause')} aria-label="일시정지" title="일시정지"><Icon name="pause"/></button>
           : <button className="round main" disabled={isOffline(status) || status === 'buffering' || view.busy} onClick={() => app.control('play')} aria-label={view.busy ? '연결 및 재생 처리 중' : '재생'} title="재생"><Icon name="play"/></button>}
         <button className="round" disabled={!canControl} onClick={() => app.control('next')} aria-label="다음곡" title="다음곡"><Icon name="next"/></button>
-        <Volume view={view} app={app}/>
+        <button className="round side more-toggle" aria-expanded={more} aria-controls="more-items" aria-label="반복·음량" title="반복·음량"
+          onClick={() => setMore(!more)}><Icon name="more"/></button>
+        <div className="more-items" id="more-items" data-open={more || undefined}>
+          <button className="round side repeat" disabled={!canControl} aria-pressed={repeatOne}
+            onClick={() => app.control('repeat', repeatOne ? 'all' : 'one')}
+            aria-label={repeatOne ? '한 곡 반복 중' : '전체 반복 중'} title={repeatOne ? '한 곡 반복 중 · 누르면 전체 반복' : '전체 반복 중 · 누르면 한 곡 반복'}>
+            <Icon name="repeat"/>{repeatOne && <b className="repeat-one" aria-hidden="true">1</b>}
+          </button>
+          <Volume view={view} app={app}/>
+        </div>
       </div>
     </section>
   );

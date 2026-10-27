@@ -618,3 +618,26 @@ button.hint.primary:hover:enabled { color: var(--on-accent); filter: brightness(
 @keyframes twinkle { from { opacity: .45; scale: .85; } to { opacity: 1; scale: 1.1; } }
 @media (prefers-reduced-motion: reduce) { .audience li[data-star]::after { animation: none; } }
 @media (max-width: 560px) { .audience li { width: 24px; height: 24px; } .audience li[data-star] { width: 28px; height: 28px; margin-top: -4px; } }
+
+/* Action hierarchy (DESIGN-v2.md 1.2, 2.2): wide screens show repeat and volume at the ends of
+   the transport row; narrow ones fold them behind ⋯ so previous/play/next stand alone. */
+.more-toggle { display: none; }
+.more-items { display: contents; }
+.transport .repeat { order: -1; }
+@media (max-width: 859px) {
+  .more-toggle { display: grid; }
+  .more-toggle[aria-expanded=true] { color: var(--ink); background: var(--hover); }
+  .more-items { position: absolute; z-index: 6; right: 12px; bottom: calc(100% - 6px); display: none; gap: 12px; padding: 10px 12px; border-radius: var(--r-lg); background: var(--surface); box-shadow: 0 4px 0 var(--shadow); }
+  .more-items[data-open] { display: flex; }
+  .transport { position: relative; }
+  .transport .repeat { order: 0; }
+}
+.more-toggle svg { stroke-width: 4; stroke-linecap: round; }
+
+/* Mobile: the one primary action (song request) is pinned in thumb reach (DESIGN-v2.md 2.2). */
+.request-fab { display: none; }
+@media (max-width: 859px) {
+  .request-fab { position: fixed; z-index: 20; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); translate: -50% 0; display: inline-flex; align-items: center; gap: 8px; height: 52px; padding: 0 26px; border: 0; border-radius: var(--r-pill); font-family: var(--display); font-size: var(--fs-base); color: var(--on-tag-kk); background: var(--choice-bg); box-shadow: 0 3px 0 var(--frame-shadow), 0 8px 18px -8px var(--drop); }
+  .request-fab[hidden] { display: none; }
+  #root { padding-bottom: 84px; }
+}
