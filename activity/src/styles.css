@@ -309,9 +309,13 @@ h1, h2, h3, p { margin: 0; }
 
 .tracks { list-style: none; margin: 0 -8px; padding: 0 0 4px; max-height: 520px; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
 .tracks li { position: relative; display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 6px 6px 6px 10px; border-radius: var(--r-md); }
-.tracks li + li::before { content: ""; position: absolute; left: 16px; right: 16px; top: -1px; border-top: 2px dashed var(--edge); }
+/* Critterpedia-style shelf (R5): thin solid rules on paper, no dashed stitching. */
+.tracks li + li::before { content: ""; position: absolute; left: 12px; right: 12px; top: 0; border-top: 1px solid var(--edge); }
 .tracks li:has(.track-play:enabled):hover { background: var(--hover-row); }
-.tracks li.active { background: var(--accent-soft); }
+/* Now playing: a paper label pasted slightly askew under the row, with the glove pointing at it
+   (R5 selected label, R1 cursor) instead of a mint fill. */
+.tracks li.active { z-index: 1; background: var(--frame); rotate: -.6deg; box-shadow: 0 2px 0 var(--edge), 0 6px 12px -8px color-mix(in srgb, var(--drop) 45%, #0000); }
+.tracks li.active > .pointer { left: auto; right: 48px; top: auto; bottom: -4px; translate: none; width: 28px; height: 19px; rotate: -150deg; animation: none; z-index: 2; }
 .tracks li.active::before, .tracks li.active + li::before { border-color: #0000; }
 .sleeve { position: relative; flex: 0 0 auto; width: 54px; height: 42px; }
 .sleeve::after { content: ""; position: absolute; left: 0; top: 0; width: 42px; height: 42px; border-radius: 8px; background: radial-gradient(circle at 70% 30%, #fff6 0 18%, #0000 19%), hsl(var(--hue) 62% 74%); box-shadow: 0 3px 0 hsl(var(--hue) 40% 60%); }
@@ -329,7 +333,8 @@ h1, h2, h3, p { margin: 0; }
 .tracks li.active .track-play { font-family: var(--display); font-size: var(--fs-base); color: var(--accent-dark); }
 /* "플리" badge replaces leading playlist labels in titles (splitPlaylist). */
 .plist { display: inline-block; margin-right: 6px; padding: 0 7px; border-radius: var(--r-pill); font-family: var(--display); font-size: var(--fs-2xs); font-weight: 400; line-height: 1.7; vertical-align: .15em; color: var(--accent-dark); background: var(--accent-soft); }
-.tracks li.active .plist, .now h3 .plist { background: var(--button); }
+.tracks li.active .plist { background: var(--accent-soft); }
+.now h3 .plist { background: var(--button); }
 .now h3 .plist { font-size: var(--fs-xs); vertical-align: .3em; }
 .now-badge { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: var(--r-pill); font-family: var(--display); font-size: var(--fs-xs); white-space: nowrap; color: var(--on-accent); background: var(--accent); }
 .play-hint { font-family: var(--display); font-size: var(--fs-xs); color: var(--accent-dark); white-space: nowrap; opacity: 0; pointer-events: none; }
@@ -338,7 +343,7 @@ h1, h2, h3, p { margin: 0; }
 .tracks li:hover .track-delete, .tracks li:focus-within .track-delete { opacity: 1; }
 .track-delete:hover:enabled { background: var(--danger-soft); color: var(--danger-dark); }
 .empty { padding: 40px 0; text-align: center; font-family: var(--display); font-size: var(--fs-base); line-height: 1.8; color: var(--ink-soft); }
-.crate-foot { display: flex; align-items: center; margin-top: auto; padding-top: 10px; border-top: 2px dashed var(--edge); }
+.crate-foot { display: flex; align-items: center; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--edge); }
 
 /* Delete confirmation: K.K.'s question docked at the bottom, choices above its right end,
    screen behind left visible like an NH conversation. */
@@ -347,9 +352,23 @@ dialog::backdrop { background: color-mix(in srgb, var(--drop) 12%, #0000); }
 dialog .dialogue { min-height: 104px; margin: 0; padding: 26px 34px 26px 32px; font-size: var(--fs-lg); }
 
 /* Phone notification */
-.toast { position: fixed; z-index: 10; top: 12px; left: 50%; width: min(360px, calc(100vw - 24px)); padding: 12px 16px; border-radius: var(--r-lg); background: var(--surface); box-shadow: 0 5px 0 var(--shadow), 0 18px 30px -12px color-mix(in srgb, var(--drop) 50%, #0000); animation: drop .35s cubic-bezier(.2, 1.4, .4, 1) both; translate: -50% 0; }
-.toast-app { --icon: 15px; display: flex; align-items: center; gap: 6px; font-family: var(--display); font-size: var(--fs-xs); color: var(--accent-dark); }
-.toast p { margin-top: 4px; font-family: var(--display); font-size: var(--fs-base); }
+/* NH message banner (R7): translucent cream capsule at the top center with a small green
+   name tag on its top-left. Name small, message large (about 0.7 : 1). */
+.banner { position: fixed; z-index: 10; top: 22px; left: 50%; translate: -50% 0; width: max-content; max-width: min(460px, calc(100vw - 24px)); padding: 14px 24px 10px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--speech) 88%, #0000); backdrop-filter: blur(4px); animation: banner-in .35s cubic-bezier(.34, 1.56, .64, 1); }
+.banner-tag { position: absolute; left: -8px; top: -12px; padding: 2px 12px; border-radius: var(--r-pill); font-family: var(--display); font-size: var(--fs-xs); color: var(--on-banner-tag); background: var(--banner-tag); }
+.banner p { font-family: var(--display); font-size: var(--fs-base); color: var(--speech-ink); }
+@keyframes banner-in { from { translate: -50% -12px; opacity: 0; } }
+
+/* NH control guide (R6, 4.6): cream pills bottom right, a round key badge, one teal primary. */
+.hints { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
+.hint { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 4px; border: 0; border-radius: var(--r-pill); font-family: var(--display); font-size: var(--fs-sm); color: var(--ink-soft); background: var(--hint-bg); }
+.hint kbd { display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: var(--r-pill); font-family: var(--display); font-size: var(--fs-2xs); color: var(--hint-bg); background: var(--ink-soft); }
+.hint.primary { color: var(--on-accent); background: var(--hint-primary); }
+.hint.primary kbd { color: var(--hint-primary); background: var(--on-accent); }
+button.hint:hover:enabled { color: var(--ink); }
+button.hint.primary:hover:enabled { color: var(--on-accent); filter: brightness(1.08); }
+/* Touch screens have no keys, and narrow screens need the room. */
+@media (pointer: coarse), (max-width: 859px), (max-height: 520px) { .hints { display: none; } }
 
 @keyframes drift { from { translate: -14px 0; } to { translate: 14px 0; } }
 @keyframes twinkle { 50% { opacity: .3; } }
@@ -499,6 +518,7 @@ dialog .dialogue { min-height: 104px; margin: 0; padding: 26px 34px 26px 32px; f
 @media (min-width: 860px) {
   .desktop-layout #root { display: flex; flex-direction: column; height: 100dvh; padding-bottom: 16px; }
   .desktop-layout .topbar { flex: 0 0 var(--head-h); }
+  .desktop-layout .hints { flex: none; }
   .desktop-layout .workspace { flex: 1; min-height: 0; }
   .desktop-layout .player, .desktop-layout .crate { min-height: 0; }
   .desktop-layout .player > :not(.booth) { flex-shrink: 0; }
@@ -553,7 +573,7 @@ dialog .dialogue { min-height: 104px; margin: 0; padding: 26px 34px 26px 32px; f
 @media (max-width: 560px) and (max-height: 360px), (max-height: 280px) {
   .desktop-layout body { min-height: 100dvh; }
   .desktop-layout #root { height: 100dvh; max-width: none; padding: 6px; }
-  .desktop-layout .topbar, .desktop-layout .crate, .desktop-layout .toast { display: none; }
+  .desktop-layout .topbar, .desktop-layout .crate, .desktop-layout .banner, .desktop-layout .hints { display: none; }
   .desktop-layout .workspace { display: block; height: 100%; min-height: 0; }
   .desktop-layout .player { position: relative; display: grid; height: 100%; min-height: 0; padding: 10px; border-radius: 14px; grid-template-columns: minmax(72px, 34%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "booth head" "booth now"; gap: 6px 14px; overflow: hidden; box-shadow: none; }
   .desktop-layout .player > .booth { grid-area: booth; height: auto; min-height: 0; max-height: none; margin: 0; border-radius: 10px; box-shadow: none; }

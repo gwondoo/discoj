@@ -4,6 +4,7 @@ import {Icon} from './icons.tsx';
 import {thumbnailUrl} from '../lib/thumbnail.ts';
 import {displayTitle, splitPlaylist} from '../lib/title.ts';
 import {offline} from '../lib/playback-status.ts';
+import {Pointer} from './Pointer.tsx';
 
 // Each title gets a stable sleeve color so the crate reads like a shelf of records.
 function sleeveHue(title: string) {
@@ -47,7 +48,7 @@ export function Crate({view, app}: {view: View, app: Discoj}) {
       </div>
       <form className="request" onSubmit={submit}>
         <Icon name="link"/>
-        <input type="url" value={link} onChange={event => setLink(event.target.value)}
+        <input id="request-link" type="url" value={link} onChange={event => setLink(event.target.value)}
           aria-label="신청할 유튜브 영상 링크" placeholder="유튜브 링크로 곡 신청"
           maxLength={2048} autoComplete="off" required disabled={!view.canEdit || view.adding}/>
         <button disabled={!view.canEdit || view.adding}><Icon name="plus"/>{view.adding ? '신청 중…' : '신청'}</button>
@@ -62,10 +63,11 @@ export function Crate({view, app}: {view: View, app: Discoj}) {
               <li key={track.number} className={active ? 'active' : undefined} data-state={active ? current?.state : undefined}>
                 <Sleeve key={track.url} title={title} url={track.url}/>
                 <button className="track-play" disabled={!view.canControl} onClick={() => app.control('select', track.number)} aria-label={title + ' 재생'}>{playlist && <span className="plist" aria-hidden="true">플리</span>}{text}</button>
-                {/* The mint row and spinning record already say "playing"; a badge only for states they can't show. */}
+                {/* The pasted label and spinning record already say "playing"; a badge only for states they can't show. */}
                 {active
                   ? (unknown || current?.state !== 'playing') && <span className="now-badge" data-state={unknown ? 'unknown' : 'paused'}>{unknown ? '확인 필요' : '일시정지'}</span>
                   : <span className="play-hint" aria-hidden="true">재생</span>}
+                {active && <Pointer/>}
                 <button className="track-delete" disabled={!view.canEdit || view.deleting} onClick={() => app.askDelete(track)} aria-label={title + ' 삭제'} title="삭제"><Icon name="trash"/></button>
               </li>
             );

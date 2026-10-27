@@ -38,6 +38,8 @@
   --frame: #fffce8; --frame-shadow: #a9b3d6;
   --count-bg: #4565c4; --on-count: #fff;
   --hud-ink: #fffced; --hud-shade: #2a2a4a80;
+  --hint-bg: #f9f7dc; --hint-primary: #008a7e;
+  --banner-tag: #3f7d31; --on-banner-tag: #fffbe5;
 
   /* Type: Jua for headings, labels and buttons; Gowun Dodum for running text. */
   --display: "Jua", "Gowun Dodum", -apple-system, "Apple SD Gothic Neo", sans-serif;
