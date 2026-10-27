@@ -29,12 +29,13 @@
   --pointer-line: #6b5d4c;
 
   /* NH app screen (DESIGN-v2.md 4.1/4.4/4.9, reference R1/R5): a flat pastel field with a quiet,
-     static pattern, cream-framed paper cards and a blue count pill. The data URI repeats
-     --app-bg (#c5cdea) and its pattern ink (#b9c3e5); change them together. */
-  --app-bg: #c5cdea; --on-app: var(--ink);
-  --app-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='%23b9c3e5'%3E%3Cpath d='M14 10v13.5a4 4 0 1 1-2-3.4V8l9-2v4z'/%3E%3Ccircle cx='52' cy='50' r='7'/%3E%3Ccircle cx='52' cy='50' r='2' fill='%23c5cdea'/%3E%3Ccircle cx='54' cy='16' r='2.4'/%3E%3Ccircle cx='18' cy='54' r='2.4'/%3E%3C/g%3E%3C/svg%3E");
-  --frame: #fffce8; --frame-shadow: #a9b3d6;
-  --count-bg: #4565c4; --on-count: #fff;
+     static pattern, cream-framed paper cards and a teal count pill. Mint is the NookPhone's own
+     UI color (chosen 2026-10-27, DESIGN-v2.md 8). The data URI holds the pattern ink (#addcc8);
+     change it with --app-bg. */
+  --app-bg: #bfe6d6; --on-app: var(--ink);
+  --app-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='%23addcc8'%3E%3Cpath d='M14 10v13.5a4 4 0 1 1-2-3.4V8l9-2v4z'/%3E%3Cpath d='M46 40c4-3 13-3 16 0 2 3-3 12-8 15-5-3-10-12-8-15z'/%3E%3Ccircle cx='56' cy='14' r='2.4'/%3E%3Ccircle cx='18' cy='54' r='2.4'/%3E%3C/g%3E%3C/svg%3E");
+  --frame: #fffce8; --frame-shadow: #94c9b3;
+  --count-bg: #1f7d6f; --on-count: #fff;
   --hud-ink: #fffced; --hud-shade: #2a2a4a80;
   --hint-bg: #f9f7dc;
   --banner-tag: #3f7d31; --on-banner-tag: #fffbe5;
@@ -56,7 +57,3 @@
   --gap: 20px; --pad: 20px; --head-h: 64px;
 }
 
-/* Palette candidates for comparison (?palette=wood|mint|sunset). See DESIGN-v2.md 3.2 --app-bg. */
-:root[data-palette=wood] { /* K.K.의 어쿠스틱 기타와 광장 나무 무대 */ --app-bg: #ead9b4; --app-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='%23dfcb9f'%3E%3Cpath d='M14 10v13.5a4 4 0 1 1-2-3.4V8l9-2v4z'/%3E%3Cpath d='M46 40c4-3 13-3 16 0 2 3-3 12-8 15-5-3-10-12-8-15z'/%3E%3Ccircle cx='56' cy='14' r='2.4'/%3E%3Ccircle cx='18' cy='54' r='2.4'/%3E%3C/g%3E%3C/svg%3E"); --count-bg: #7b4f2c; --frame-shadow: #c9b07e; }
-:root[data-palette=mint] { /* 너굴폰 기본 UI의 민트 */ --app-bg: #bfe6d6; --app-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='%23addcc8'%3E%3Cpath d='M14 10v13.5a4 4 0 1 1-2-3.4V8l9-2v4z'/%3E%3Cpath d='M46 40c4-3 13-3 16 0 2 3-3 12-8 15-5-3-10-12-8-15z'/%3E%3Ccircle cx='56' cy='14' r='2.4'/%3E%3Ccircle cx='18' cy='54' r='2.4'/%3E%3C/g%3E%3C/svg%3E"); --count-bg: #1f7d6f; --frame-shadow: #94c9b3; }
-:root[data-palette=sunset] { /* 토요일 저녁 광장 공연의 노을 */ --app-bg: #f5d3ae; --app-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='%23eec59a'%3E%3Cpath d='M14 10v13.5a4 4 0 1 1-2-3.4V8l9-2v4z'/%3E%3Cpath d='M46 40c4-3 13-3 16 0 2 3-3 12-8 15-5-3-10-12-8-15z'/%3E%3Ccircle cx='56' cy='14' r='2.4'/%3E%3Ccircle cx='18' cy='54' r='2.4'/%3E%3C/g%3E%3C/svg%3E"); --count-bg: #a8532e; --frame-shadow: #dcae80; }

@@ -50,8 +50,10 @@ export function Player({view, app}: {view: View, app: Discoj}) {
   const repeatOne = current?.repeatMode === 'one';
 
 
+  // Small windows hide K.K.'s everyday line; anything worth saying (a problem, or a 6-second
+  // reaction to a request or delete) marks the card so the line shows anyway.
   return (
-    <section className="card player" aria-labelledby="now-heading" data-attention={notice.error || view.needsReconnect || !view.authenticated || (status !== 'playing' && status !== 'paused')}>
+    <section className="card player" aria-labelledby="now-heading" data-attention={notice.error || view.needsReconnect || !view.authenticated || (status !== 'playing' && status !== 'paused') || Boolean(reaction)}>
       <div className="card-head">
         {/* No status pill: K.K. says the status, the play button and record show the rest (DESIGN-v2.md 9). */}
         <h2 id="now-heading"><Icon name="disc"/>지금 듣는 곡</h2>
