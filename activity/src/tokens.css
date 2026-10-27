@@ -5,12 +5,10 @@
    .booth[data-sky=…] in styles.css because they change with the hour. */
 :root {
   /* Surfaces */
-  --paper: #f1e7c8; --paper-dot: #e7dbb6;
   --surface: #fbf6e4; --surface-sunk: #f1e8cc; --edge: #d8c79f; --shadow: #c9b78c;
-  --bubble: #fffbe8; --bubble-shadow: #ecdcb0;
   --track: #e4d6ae;
   --hover: #fff6dc; --hover-row: #fbf1d4;
-  --drop: #7a5a2a; --backdrop: #4a3b2466;
+  --drop: #7a5a2a;
   /* Ink */
   --ink: #6b4f2e; --ink-soft: #806748; --muted: #b09e7c;
   --on-accent: #fff; --on-attention: #6a4f12;
@@ -18,16 +16,16 @@
   /* Accents */
   --accent: #2aa18d; --accent-dark: #1d7a6c; --accent-soft: #d9f3eb;
   --attention: #f8d24a; --attention-dark: #d6a72c; --attention-hover: #fbd96f;
-  --orange: #f0a33c;
   --danger: #c9533f; --danger-dark: #a8412f; --danger-soft: #fde4dc;
 
   /* NH dialogue and choices (DESIGN-v2.md 3.2; reference R2–R4). Highlight colors are the
-     game's hues darkened to pass WCAG AA on --speech. */
+     game's hues darkened to pass WCAG AA on --speech. One teal only: titles, the primary hint
+     and dark-accent text all use --accent-dark (DESIGN-v2.md 9). */
   --speech: #fff9e3; --speech-ink: var(--ink); --next-mark: #ffb600;
   --tag-kk: #f0a33c; --on-tag-kk: #4a3520;
   --choice-bg: #fff0a1; --choice-mark: #ffce00;
   --system-bg: #2e3d5c; --on-system: #fff; --system-hl: #8fd3ff;
-  --hl-title: #00788c; --hl-person: #c0392f; --hl-place: #2867b0;
+  --hl-title: var(--accent-dark); --hl-person: #c0392f;
   --pointer-line: #6b5d4c;
 
   /* NH app screen (DESIGN-v2.md 4.1/4.4/4.9, reference R1/R5): a flat pastel field with a quiet,
@@ -38,7 +36,7 @@
   --frame: #fffce8; --frame-shadow: #a9b3d6;
   --count-bg: #4565c4; --on-count: #fff;
   --hud-ink: #fffced; --hud-shade: #2a2a4a80;
-  --hint-bg: #f9f7dc; --hint-primary: #008a7e;
+  --hint-bg: #f9f7dc;
   --banner-tag: #3f7d31; --on-banner-tag: #fffbe5;
 
   /* Type: Jua for headings, labels and buttons; Gowun Dodum for running text. */
@@ -48,10 +46,9 @@
   --fs-lg: 17px; --fs-xl: 18px; --fs-2xl: 21px; --fs-3xl: 26px;
 
   /* Shape */
-  --r-sm: 10px; --r-md: 16px; --r-lg: 24px; --r-xl: 28px; --r-pill: 999px;
+  --r-sm: 10px; --r-md: 16px; --r-lg: 24px; --r-pill: 999px;
 
-  /* Patterns (data URIs can't read tokens: colors are --paper-dot and dark grass) */
-  --paper-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='%23e7dbb6'%3E%3Cpath d='M18 9c-7 2-10 9-7 16 7-2 10-9 7-16z'/%3E%3Ccircle cx='48' cy='44' r='2.6'/%3E%3Ccircle cx='48' cy='12' r='2.6'/%3E%3Ccircle cx='16' cy='48' r='2.6'/%3E%3C/g%3E%3Cpath d='M17 13l-5 11' stroke='%23f1e7c8' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
+  /* Pattern (data URIs can't read tokens: the color is dark grass) */
   --grass-tufts: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='22'%3E%3Cpath d='M5 15l2.5-5 2.5 5M22 7l2.5-5 2.5 5' fill='none' stroke='%233f8a2a' stroke-opacity='.4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
   /* Layout (overridden per layout in styles.css) */
