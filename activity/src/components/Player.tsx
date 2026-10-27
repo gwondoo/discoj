@@ -5,23 +5,32 @@ import {Progress} from './Progress.tsx';
 import {displayTitle, splitPlaylist} from '../lib/title.ts';
 import {Icon} from './icons.tsx';
 import {Volume} from './Volume.tsx';
+import {offline as isOffline, type Status} from '../lib/playback-status.ts';
 
-const sceneLines = {
+// connecting and error say nothing here: the notice carries their message.
+const statusLines: Record<Status, string> = {
+  connecting: '',
+  error: '',
+  disconnected: '서버랑 연결이 끊겼어요. 다시 연결하는 중이에요.',
+  buffering: '레코드 찾는 중…',
+  'needs-host': '어? 재생 탭이 안 보여요. Mac mini 유튜브 탭을 확인해주세요.',
+  empty: '틀 곡이 없어요. 유튜브 링크로 하나 신청해 줄래요?',
   playing: '오늘의 선곡, 신나게 틀고 있어요!',
   paused: '잠깐 쉬는 중… 재생을 눌러 깨워주세요.',
-  loading: '레코드 찾는 중…',
-  waiting: '어? 재생 탭이 안 보여요. Mac mini 유튜브 탭을 확인해주세요.',
 };
 
-const stateLabels = {playing: '재생 중', paused: '일시정지', loading: '곡 불러오는 중', waiting: '연결 대기'};
+const statusLabels: Record<Status, string> = {
+  connecting: '연결 대기', error: '연결 대기', disconnected: '상태 확인 필요', buffering: '곡 불러오는 중',
+  'needs-host': '연결 대기', empty: '곡 없음', playing: '재생 중', paused: '일시정지',
+};
 
 export function Player({view, app}: {view: View, app: Discoj}) {
-  const {current, loading, scene, canControl, notice} = view;
-  const offline = view.authenticated && !view.online;
+  const {current, loading, status, scene, canControl, notice} = view;
+  const disconnected = status === 'disconnected';
   // Short confirmations go to the phone toast; the dialogue keeps statuses and errors.
   const spoken = notice.temporary ? '' : notice.text;
-  const reaction = !spoken && !offline ? view.reaction : null;
-  const line = spoken || (offline ? '서버랑 연결이 끊겼어요. 다시 연결하는 중이에요.' : reaction ? reaction.text : view.authenticated ? sceneLines[scene] : '');
+  const reaction = !spoken && !disconnected ? view.reaction : null;
+  const line = spoken || (disconnected ? statusLines.disconnected : reaction ? reaction.text : statusLines[status]);
   const title = loading ? displayTitle(loading.title, '선택한 곡') : current ? displayTitle(current.title) : '연결된 유튜브 재생 탭이 없어요';
   const heading = splitPlaylist(title);
   const playing = current?.state === 'playing';
@@ -34,11 +43,11 @@ export function Player({view, app}: {view: View, app: Discoj}) {
         <h2 id="now-heading"><Icon name="disc"/>{current?.state === 'paused' ? '일시정지한 곡' : '지금 듣는 곡'}</h2>
         <div className="pills">
           {view.crowd.length > 0 && <span className="listeners"><Icon name="headphones"/>{view.crowd.length}명</span>}
-          <span className="state-pill" data-scene={scene}>{offline ? '상태 확인 필요' : stateLabels[scene]}</span>
+          <span className="state-pill" data-scene={scene}>{statusLabels[status]}</span>
         </div>
       </div>
       <DjBooth scene={scene}/>
-      <Dialogue speaker="K.K." text={line} quiet={!spoken && !reaction && !offline} highlight={reaction?.highlight} error={notice.error && Boolean(spoken)}
+      <Dialogue speaker="K.K." text={line} quiet={!spoken && !reaction && !disconnected} highlight={reaction?.highlight} error={notice.error && Boolean(spoken)}
         onDismiss={notice.error && !view.needsReconnect ? app.dismissNotice : undefined}>
         {view.needsReconnect && <button className="choice" onClick={app.start}>다시 연결할게!</button>}
       </Dialogue>
@@ -61,7 +70,7 @@ export function Player({view, app}: {view: View, app: Discoj}) {
         <button className="round" disabled={!canControl} onClick={() => app.control('previous')} aria-label="이전곡" title="이전곡"><Icon name="previous"/></button>
         {playing
           ? <button className="round main" disabled={!canControl} onClick={() => app.control('pause')} aria-label="일시정지" title="일시정지"><Icon name="pause"/></button>
-          : <button className="round main" disabled={!view.authenticated || !view.online || view.busy || Boolean(loading)} onClick={() => app.control('play')} aria-label={view.busy ? '연결 및 재생 처리 중' : '재생'} title="재생"><Icon name="play"/></button>}
+          : <button className="round main" disabled={isOffline(status) || status === 'buffering' || view.busy} onClick={() => app.control('play')} aria-label={view.busy ? '연결 및 재생 처리 중' : '재생'} title="재생"><Icon name="play"/></button>}
         <button className="round" disabled={!canControl} onClick={() => app.control('next')} aria-label="다음곡" title="다음곡"><Icon name="next"/></button>
         <Volume view={view} app={app}/>
       </div>

@@ -65,6 +65,7 @@ Discord Activity 화면(`activity/`)의 현재 기획과 디자인 기준이에�
 |---|---|---|
 | 무대 | `src/components/DjBooth.tsx` | 아래 4·5절 |
 | 대화창 | `src/components/Dialogue.tsx` | 평소 상태 멘트는 **낮은 한 줄 말풍선**(`data-quiet`, 이름표가 같은 줄 왼쪽)이에요. 반응 멘트·오류·재연결처럼 할 말이 있을 때만 큰 주민 대화창으로 커져요. 주민 대화창은 주황 "K.K." 이름표, 한 글자씩 타이핑(전체 문장 자리를 미리 잡아 상자 크기가 변하지 않음), 끝나면 ▼ 깜빡임. 오류면 이름표 빨강 |
+| 화면 상태 | `src/lib/playback-status.ts` | 연결·재생 상태는 `playbackStatus()` 한 곳에서 정하고 `View.status`로 내보내요. 컴포넌트는 이 값만 읽어요. 상태 목록은 [DESIGN-v2.md](DESIGN-v2.md) 1.4절 |
 | 재생 카드 | `src/components/Player.tsx` | 재생/일시정지는 버튼 하나(실제 재생 상태 기준). 재생줄 왼쪽 끝은 반복, 오른쪽 끝은 음량 버튼(`Volume.tsx`). "유튜브에서 보기"는 곡 제목 끝의 작은 ↗ 버튼 |
 | 레코드 상자 | `src/components/Crate.tsx` | 곡마다 영상 썸네일을 자켓에 인쇄한 것처럼 보여줘요(아래 "썸네일 자켓"). 모든 줄은 두 줄 제목 높이(66px)로 맞춰 선반처럼 일정해요. 지금 곡은 민트 배경 + 레코드 회전으로만 표시하고, 배지는 "일시정지"·"확인 필요"처럼 그 표시로 알 수 없는 상태에서만 붙여요 |
 | 삭제 확인 | `src/components/DeleteDialog.tsx` | 대화 선택지 "응, 빼줘" / "아니, 그냥 둘래" |
