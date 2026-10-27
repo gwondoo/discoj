@@ -3,7 +3,6 @@ import type {Discoj, View} from '../discoj.ts';
 import {Icon} from './icons.tsx';
 import {thumbnailUrl} from '../lib/thumbnail.ts';
 import {displayTitle, splitPlaylist} from '../lib/title.ts';
-import {offline} from '../lib/playback-status.ts';
 import {Pointer} from './Pointer.tsx';
 import {requesterOf} from '../lib/requester.ts';
 
@@ -34,7 +33,6 @@ export function Crate({view, app}: {view: View, app: Discoj}) {
   const [link, setLink] = useState('');
   const items = view.snapshot?.items ?? [];
   const current = view.current;
-  const unknown = offline(view.status);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -65,10 +63,8 @@ export function Crate({view, app}: {view: View, app: Discoj}) {
               <li key={track.number} className={active ? 'active' : undefined} data-state={active ? current?.state : undefined}>
                 <Sleeve key={track.url} title={title} url={track.url}/>
                 <button className="track-play" disabled={!view.canControl} onClick={() => app.control('select', track.number)} aria-label={title + ' 재생'}><span className="track-text">{playlist && <span className="plist" aria-hidden="true">플리</span>}{text}</span>{by && <span className="by"><img src={by.avatar} alt="" loading="lazy" draggable={false}/>{by.name}</span>}</button>
-                {/* The pasted label and spinning record already say "playing"; a badge only for states they can't show. */}
-                {active
-                  ? (unknown || current?.state !== 'playing') && <span className="now-badge" data-state={unknown ? 'unknown' : 'paused'}>{unknown ? '확인 필요' : '일시정지'}</span>
-                  : <span className="play-hint" aria-hidden="true">재생</span>}
+                {/* The label and the (still or spinning) record mark the current song; K.K. says its state. */}
+                {!active && <span className="play-hint" aria-hidden="true">재생</span>}
                 {active && <Pointer/>}
                 <button className="track-delete" disabled={!view.canEdit || view.deleting} onClick={() => app.askDelete(track)} aria-label={title + ' 삭제'} title="삭제"><Icon name="trash"/></button>
               </li>

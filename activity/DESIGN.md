@@ -240,7 +240,7 @@ Discord Activity 화면(`activity/`)의 현재 기획과 디자인 기준이에�
 | 카드 | `.card` | 액자 카드(4.4): 9px `--frame` 크림 액자 + `--surface` 면, 얕은 `--frame-shadow` 그림자, 모서리 `--r-s`. 액자 층(`::before`)만 `--tilt`(재생 -0.5°, 상자 0.4°)만큼 기울여 글자와 버튼은 똑바로 있어요. 바느질 점선은 없앴어요 |
 | 카드 제목줄 | `.card-head` | 제목은 아이콘 + 굵은 글씨만(리본 없음). 배지나 텍스트 버튼은 오른쪽 |
 | 시계 | `.hud-clock` (`DjBooth.tsx`) | 모동숲 HUD 시계(4.10): 무대 왼쪽 아래에 바탕 없이 흰 글씨. 큰 시각 + 작은 오전/오후, 가는 선, 그 아래 날짜와 요일 알약. 콜론이 깜빡여요. 휴대폰 폭에서는 시각만 |
-| 상태 배지 | `.state-pill`, `.now-badge` | 알약 모양. 재생은 민트, 일시정지는 노랑+`--on-attention`, 곡 불러오는 중은 주황, 연결 대기는 기본(`--surface-sunk`·`--ink-soft`) |
+| 상태 표시 | K.K. 대사(`.dialogue`) | 상태 알약(`.state-pill`)과 곡 배지(`.now-badge`)는 v2에서 없앴어요(DESIGN-v2.md 9절 2번). 재생·일시정지는 한 줄 대사 + 재생 버튼 + 레코드 회전, 그 밖의 상태는 큰 대화창이 말해요. 다시 넣지 마세요 |
 | 동그란 버튼 | `.round`, `.round.main`, `.round.side` | 흰 면(`--button`) + 아래 그림자. 주 버튼(재생)만 민트 면에 크게. 양끝 보조 버튼(반복·유튜브)은 작고 `--surface-sunk` 면 |
 | 주 행동 버튼 | `.request button` | 노랑 알약 + `--attention-dark` 그림자. 그림자만큼 위로 올려 가운데 맞춤 |
 | 텍스트 버튼 | `.text-button` | 배경 없음, `--ink-soft`, 터치 환경에서는 높이 40px |

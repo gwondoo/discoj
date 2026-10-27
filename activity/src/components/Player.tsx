@@ -21,10 +21,6 @@ const statusLines: Record<Status, string> = {
   paused: '잠깐 쉬는 중… 재생을 눌러 깨워주세요.',
 };
 
-const statusLabels: Record<Status, string> = {
-  connecting: '연결 대기', error: '연결 대기', disconnected: '상태 확인 필요', buffering: '곡 불러오는 중',
-  'needs-host': '연결 대기', empty: '곡 없음', playing: '재생 중', paused: '일시정지',
-};
 
 export function Player({view, app}: {view: View, app: Discoj}) {
   const {current, loading, status, scene, canControl, notice} = view;
@@ -43,15 +39,13 @@ export function Player({view, app}: {view: View, app: Discoj}) {
 
 
   return (
-    <section className="card player" aria-labelledby="now-heading" data-attention={notice.error || view.needsReconnect || !view.authenticated}>
+    <section className="card player" aria-labelledby="now-heading" data-attention={notice.error || view.needsReconnect || !view.authenticated || (status !== 'playing' && status !== 'paused')}>
       <div className="card-head">
-        <h2 id="now-heading"><Icon name="disc"/>{current?.state === 'paused' ? '일시정지한 곡' : '지금 듣는 곡'}</h2>
-        <div className="pills">
-          <span className="state-pill" data-scene={scene}>{statusLabels[status]}</span>
-        </div>
+        {/* No status pill: K.K. says the status, the play button and record show the rest (DESIGN-v2.md 9). */}
+        <h2 id="now-heading"><Icon name="disc"/>지금 듣는 곡</h2>
       </div>
       <DjBooth scene={scene} crowd={view.crowd} star={requester?.id}/>
-      <Dialogue speaker="K.K." text={line} quiet={!spoken && !reaction && !disconnected} highlight={reaction?.highlight ?? (line === credit ? requester?.name : undefined)} person={line === credit}
+      <Dialogue speaker="K.K." text={line} quiet={!spoken && !reaction && (status === 'playing' || status === 'paused')} highlight={reaction?.highlight ?? (line === credit ? requester?.name : undefined)} person={line === credit}
         system={isOffline(status) || (notice.error && Boolean(spoken))}
         onDismiss={notice.error && !view.needsReconnect ? app.dismissNotice : undefined}>
         {view.needsReconnect && <Choices label="다시 연결" choices={[{label: '다시 연결할게!', onSelect: app.start}]} autoFocus={false}/>}

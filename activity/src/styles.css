@@ -41,17 +41,12 @@ h1, h2, h3, p { margin: 0; }
 .player { --tilt: -.5deg; }
 .crate { --tilt: .4deg; }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
-.card-head h2, .pills { min-width: 0; }
+.card-head h2 { min-width: 0; }
 .card-head h2 { --icon: 20px; display: flex; align-items: center; gap: 8px; font-family: var(--display); font-size: var(--fs-xl); font-weight: 400; white-space: nowrap; }
 .card-head h2 > svg { color: var(--accent); }
 .text-button { --icon: 15px; display: inline-flex; align-items: center; gap: 5px; height: 30px; margin: 0 -10px; padding: 0 10px; border: 0; border-radius: var(--r-pill); background: none; font-family: var(--display); font-size: var(--fs-sm); color: var(--ink-soft); }
 .text-button:hover:enabled { color: var(--ink); background: var(--surface-sunk); }
 
-.pills { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-.state-pill { display: inline-flex; align-items: center; height: 26px; padding: 0 12px; white-space: nowrap; border-radius: var(--r-pill); font-family: var(--display); font-size: var(--fs-sm); color: var(--ink-soft); background: var(--surface-sunk); }
-.state-pill[data-scene=playing] { color: var(--on-accent); background: var(--accent); }
-.state-pill[data-scene=paused] { color: var(--on-attention); background: var(--attention); }
-.state-pill[data-scene=loading] { color: var(--on-accent); background: var(--orange); }
 
 /* Island stage: soft sky, sea on the horizon, a rolling grass hill with NH
    trees, bushes, flowers and lamps. One light setting per time of day grades it all. */
@@ -337,7 +332,6 @@ h1, h2, h3, p { margin: 0; }
 .tracks li.active .plist { background: var(--accent-soft); }
 .now h3 .plist { background: var(--button); }
 .now h3 .plist { font-size: var(--fs-xs); vertical-align: .3em; }
-.now-badge { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: var(--r-pill); font-family: var(--display); font-size: var(--fs-xs); white-space: nowrap; color: var(--on-accent); background: var(--accent); }
 .play-hint { font-family: var(--display); font-size: var(--fs-xs); color: var(--accent-dark); white-space: nowrap; opacity: 0; pointer-events: none; }
 .tracks li:hover .play-hint, .tracks li:focus-within .play-hint { opacity: 1; }
 .track-delete { --icon: 18px; position: relative; display: grid; place-items: center; flex: 0 0 auto; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); opacity: .6; }
@@ -580,7 +574,6 @@ button.hint.primary:hover:enabled { color: var(--on-accent); filter: brightness(
   .desktop-layout .player > .booth { grid-area: booth; height: auto; min-height: 0; max-height: none; margin: 0; border-radius: 10px; box-shadow: none; }
   .desktop-layout .player > .card-head { grid-area: head; min-height: 0; justify-content: flex-start; }
   .desktop-layout .card-head h2 { display: none; }
-  .desktop-layout .state-pill { height: 20px; padding: 0 8px; font-size: var(--fs-2xs); max-width: 100%; }
   .desktop-layout .player > .now { grid-area: now; min-height: 0; margin: 0; text-align: left; align-items: flex-start; justify-content: center; gap: 8px; overflow: hidden; }
   .desktop-layout .now h3 { font-size: clamp(13px, 5.5vh, 18px); line-height: 1.35; -webkit-line-clamp: 3; }
   .desktop-layout .now .yt-link, .desktop-layout .player > .progress, .desktop-layout .player > .transport { display: none; }
