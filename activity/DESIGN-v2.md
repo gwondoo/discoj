@@ -338,7 +338,12 @@ Discord Activity는 음성 채널에 모인 여러 명이 **같이 켜 두는 �
 1. ✅ **구현됨 (main, 2026-10-27)** 상태 하나로 모으기: `src/lib/playback-status.ts`의 `playbackStatus()`가 1.4의 상태를 정하고 `View.status`로 내보내요. `Player`와 `Crate`는 이 값만 읽고, 무대의 `scene`도 `sceneOf(status)`로 만들어요. 이벤트(`track-changed` 등)는 아직 없어요.
    - 확인: 서버 API에는 아직 신청자(`requestedBy`) 정보가 없어요.
 2. ✅ **구현됨 (브랜치 `design/v2-tokens`, 2026-10-27)** 토큰 교체: 색 이름을 의미 토큰으로 바꾸고(값 변화 없음을 계산된 스타일 비교로 확인), v2 값을 넣었어요. AA 대비를 맞추려고 `--ink-soft`는 `#806748`, 민트는 `#2aa18d`/`#1d7a6c`, 빨강은 `#c9533f`로 조정했어요. 실제 값은 DESIGN.md 6절에 있어요.
-3. **재현 1차 (대화와 선택지)**: 3.2 재현 토큰을 추가하고, `Speech`(덩어리 모양, 기울어진 이름표, 3종류)와 `Choices`(노란 판, 손가락, 밑띠, 키보드)를 만들어요. 삭제 확인을 선택지로 바꿔요. 가장 눈에 띄는 부분이라 먼저 해요.
+3. ✅ **구현됨 (브랜치 `design/v2-tokens`, 2026-10-27)** 재현 1차 (대화와 선택지):
+   - 토큰: `--speech`, `--next-mark`, `--tag-kk`, `--choice-bg`, `--choice-mark`, `--system-bg`, `--hl-title/person/place`, `--pointer-line`을 추가하고 `--highlight`를 없앴어요.
+   - `Dialogue.tsx`(=`Speech`): 좌우가 잘록한 덩어리 모양(SVG 마스크), 테두리·그림자·말풍선 꼬리 제거, -5° 이름표, `system` 종류(남색, 이름표 없음), ▼는 `more`일 때만.
+   - `Choices.tsx` + `Pointer.tsx`: 노란 덩어리 판, 흰 장갑 손가락, 선택 줄 아래 노란 띠, ↑↓/Enter/Esc, 마우스를 올리면 손가락 이동, 실제 포커스 링 유지.
+   - 삭제 확인: 중앙 모달 대신 화면 아래 대화창 + 오른쪽 위 선택지, 뒤 화면은 거의 어둡게 하지 않음. 재연결도 선택지로 물어요.
+   - 아직 아님: 대화창을 화면 아래 중앙에 고정하는 배치(4단계 `AppScreen`과 함께), 사람·앱 이름 강조(지금 대사에는 곡 제목만 강조), K.K. 이름표 색 확정.
 4. **재현 2차 (앱 화면)**: `AppScreen` 바탕, `PaperCard`, 앱 제목, `CountPill`, `HudClock`. 상단바와 바느질 장식을 없애요.
 5. **재현 3차 (목록과 안내)**: `TrackRow` 도감 스타일, `ButtonHints`와 키보드 단축키, `Banner`로 토스트 대체, `Pointer`.
 6. 서버에 `requestedBy`와 참여자 목록을 추가하고 관객석과 신청자 표시를 붙여요.

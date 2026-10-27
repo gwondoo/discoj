@@ -1,6 +1,7 @@
 import type {Discoj, View} from '../discoj.ts';
 import {DjBooth} from './DjBooth.tsx';
 import {Dialogue} from './Dialogue.tsx';
+import {Choices} from './Choices.tsx';
 import {Progress} from './Progress.tsx';
 import {displayTitle, splitPlaylist} from '../lib/title.ts';
 import {Icon} from './icons.tsx';
@@ -47,9 +48,10 @@ export function Player({view, app}: {view: View, app: Discoj}) {
         </div>
       </div>
       <DjBooth scene={scene}/>
-      <Dialogue speaker="K.K." text={line} quiet={!spoken && !reaction && !disconnected} highlight={reaction?.highlight} error={notice.error && Boolean(spoken)}
+      <Dialogue speaker="K.K." text={line} quiet={!spoken && !reaction && !disconnected} highlight={reaction?.highlight}
+        system={isOffline(status) || (notice.error && Boolean(spoken))}
         onDismiss={notice.error && !view.needsReconnect ? app.dismissNotice : undefined}>
-        {view.needsReconnect && <button className="choice" onClick={app.start}>다시 연결할게!</button>}
+        {view.needsReconnect && <Choices label="다시 연결" choices={[{label: '다시 연결할게!', onSelect: app.start}]} autoFocus={false}/>}
       </Dialogue>
       <div className="now" aria-busy={Boolean(loading)}>
         {/* "Watch on YouTube" belongs to the song, so it sits at the end of the title. */}

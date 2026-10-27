@@ -27,29 +27,34 @@ function Marked({text, full, highlight}: {text: string, full: string, highlight?
   return <>{text.slice(0, start)}<em>{text.slice(start, end)}</em>{text.slice(end)}</>;
 }
 
-export function Dialogue({speaker, text, highlight, quiet, error, children, onDismiss}: {
+export function Dialogue({speaker, text, highlight, quiet, system, more, id, children, onDismiss}: {
   speaker: string;
   text: string;
   highlight?: string;
   // Everyday status line: a low one-line bubble. Reactions and errors get the full box.
   quiet?: boolean;
-  error?: boolean;
+  // Connection and error notices: NH's navy system bubble with no name tag.
+  system?: boolean;
+  // Shows the ▼ "more to say" mark; NH only draws it when another line follows.
+  more?: boolean;
+  id?: string;
+  // Answer choices float above the bubble's right end once the line is typed.
   children?: React.ReactNode;
   onDismiss?: () => void;
 }) {
   const {shown, done} = useTypewriter(text);
   if (!text) return null;
   return (
-    <div className={'dialogue' + (error ? ' error' : '')} data-quiet={quiet || undefined}>
+    <div className="dialogue" data-quiet={quiet || undefined} data-system={system || undefined}>
       {onDismiss && <button type="button" className="dialogue-dismiss" onClick={onDismiss} aria-label="오류 메시지 닫기">닫기</button>}
-      <span className="nametag">{speaker}</span>
-      <p role="status" aria-live="polite">
+      {!system && <span className="nametag">{speaker}</span>}
+      <p id={id} role="status" aria-live="polite">
         <span className="sr-only">{text}</span>
         <span className="ghost" aria-hidden="true"><Marked text={text} full={text} highlight={highlight}/></span>
         <span aria-hidden="true"><Marked text={shown} full={text} highlight={highlight}/></span>
       </p>
       {done && children}
-      {done && !children && <span className="next" aria-hidden="true">▼</span>}
+      {done && more && !children && <span className="next" aria-hidden="true">▼</span>}
     </div>
   );
 }

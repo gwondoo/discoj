@@ -34,6 +34,8 @@ export function showPreview(app: Discoj) {
   // Reports arrive every 3 seconds, like the live stream, so dragging can be checked against updates.
   setInterval(() => app.previewReport(), 3000);
   if (params.has('error')) app.previewNotice('재생 탭이 응답하지 않아요. Mac mini를 확인해주세요.', true);
+  if (params.has('delete')) app.askDelete(items[1]);
+  if (params.has('reconnect')) app.previewReconnect();
 }
 
 function sampleProgress() {

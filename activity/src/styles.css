@@ -161,33 +161,49 @@ h1, h2, h3, p { margin: 0; }
 .booth[data-scene=playing] .bubble { animation: float 5s linear infinite; }
 
 
-/* Villager dialogue box */
+/* NH dialogue (DESIGN-v2.md 4.2, reference R2/R4): a borderless cream blob with pinched
+   sides, a tilted name tag on its top-left corner and bold body text. The blob is a mask so
+   its color still comes from tokens. No tail: NH bubbles don't point at the speaker. */
 .dialogue {
   position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
-  width: 100%; min-height: 60px; margin: 24px 0 0; padding: 16px 34px 16px 22px; border-radius: 46px 52px 48px 54px / 40px 46px 44px 42px;
-  background: var(--bubble); box-shadow: 0 4px 0 var(--bubble-shadow), 0 12px 24px -12px color-mix(in srgb, var(--drop) 44%, #0000);
-  font-family: var(--display); font-size: var(--fs-base); line-height: 1.5; color: var(--ink);
+  width: 100%; min-height: 60px; margin: 24px 0 0; padding: 18px 34px 20px 28px;
+  font-family: var(--display); font-size: var(--fs-base); line-height: 1.45; color: var(--speech-ink);
 }
+.dialogue::after {
+  content: ""; position: absolute; z-index: -1; inset: 0; background: var(--speech);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath d='M8 3.5C30-.8 70-.8 92 3.5c6.5 1.6 5 9.6 4.2 16.5.8 6.9 2.3 14.9-4.2 16.5-22 4.3-62 4.3-84 0C1.5 34.9 3 26.9 3.8 20 3 13.1 1.5 5.1 8 3.5z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath d='M8 3.5C30-.8 70-.8 92 3.5c6.5 1.6 5 9.6 4.2 16.5.8 6.9 2.3 14.9-4.2 16.5-22 4.3-62 4.3-84 0C1.5 34.9 3 26.9 3.8 20 3 13.1 1.5 5.1 8 3.5z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+.dialogue[data-system] { color: var(--on-system); }
+.dialogue[data-system]::after { background: var(--system-bg); }
+.dialogue[data-system] em { color: var(--system-hl); }
 .dialogue p { display: grid; overflow-wrap: anywhere; }
-/* Speech tail pointing up at K.K. on the stage. */
-.player > .dialogue::before { content: ""; position: absolute; left: 50%; top: -11px; translate: -50% 0; border: 12px solid #0000; border-top: 0; border-bottom-color: var(--bubble); filter: drop-shadow(0 -2px 0 var(--bubble-shadow)); }
-.dialogue em { font-style: normal; color: var(--highlight); }
+/* Highlights change color only, never size or weight (R3). */
+.dialogue em { font-style: normal; color: var(--hl-title); }
 /* Typed text sits over the full line so the box keeps its final size while typing. */
 .dialogue p > [aria-hidden] { grid-area: 1 / 1; }
 .dialogue .ghost { visibility: hidden; }
-.dialogue .choice { margin-top: 8px; }
-.dialogue.error p { color: var(--danger-dark); }
-.nametag { position: absolute; left: 20px; top: -14px; padding: 3px 14px; border-radius: var(--r-pill); rotate: -4deg; font-family: var(--display); font-size: var(--fs-md); color: #6a3f06; background: var(--orange); box-shadow: 0 3px 0 #c9801e; }
-.dialogue.error .nametag { color: var(--on-accent); background: var(--danger); box-shadow: 0 3px 0 var(--danger-dark); }
+.nametag { position: absolute; left: 18px; top: -13px; padding: 2px 14px; border-radius: var(--r-pill); rotate: -5deg; font-family: var(--display); font-size: var(--fs-md); color: var(--on-tag-kk); background: var(--tag-kk); }
 /* Everyday line: a low one-row bubble with the name tag inline. Reactions and errors use the full box. */
-.player > .dialogue[data-quiet] { flex-direction: row; justify-content: flex-start; align-items: center; gap: 10px; min-height: 0; margin-top: 20px; padding: 8px 20px 8px 14px; font-size: var(--fs-md); }
+.player > .dialogue[data-quiet] { flex-direction: row; justify-content: flex-start; align-items: center; gap: 10px; min-height: 0; margin-top: 20px; padding: 10px 24px 10px 16px; font-size: var(--fs-md); }
 .dialogue[data-quiet] .nametag { position: static; flex: none; padding: 1px 12px; font-size: var(--fs-sm); }
-.dialogue[data-quiet] .next { display: none; }
-.next { position: absolute; right: 20px; bottom: 6px; font-size: var(--fs-2xs); color: var(--orange); animation: nudge .8s ease-in-out infinite alternate; }
-.choice { position: relative; display: block; margin-top: 10px; padding: 9px 20px 9px 32px; border: 0; border-radius: var(--r-pill); font-family: var(--display); font-size: var(--fs-base); color: var(--ink); background: var(--button); box-shadow: 0 3px 0 var(--shadow); text-align: left; }
-.choice::before { content: "▶"; position: absolute; left: 13px; top: 50%; translate: 0 -50%; font-size: var(--fs-2xs); color: var(--orange); opacity: 0; }
-.choice:hover:enabled::before, .choice:focus-visible::before { opacity: 1; animation: point .6s ease-in-out infinite alternate; }
-.choice:focus-visible { outline: 0; box-shadow: 0 3px 0 var(--shadow), 0 0 0 3px var(--accent); }
+.next { position: absolute; left: 50%; bottom: -4px; translate: -50% 0; font-size: var(--fs-sm); color: var(--next-mark); animation: nudge .8s ease-in-out infinite alternate; }
+
+/* NH answer choices (4.3, R3): one pale-yellow blob, no per-answer boxes. The selected
+   line gets the glove and a thick yellow band under its text. */
+.choices {
+  position: absolute; z-index: 3; right: -6px; bottom: calc(100% - 14px); display: flex; flex-direction: column; align-items: stretch;
+  min-width: 190px; max-width: min(320px, 90%); padding: 14px 22px 16px 40px; animation: pop var(--dur, .22s) cubic-bezier(.34, 1.56, .64, 1);
+}
+.choices::before {
+  content: ""; position: absolute; z-index: -1; inset: 0; background: var(--choice-bg);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M12 6C35-1 74 1 91 9c9 6 9 70 2 81-17 11-62 12-82 3C1 83 1 22 12 6z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M12 6C35-1 74 1 91 9c9 6 9 70 2 81-17 11-62 12-82 3C1 83 1 22 12 6z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+.choice { position: relative; display: block; min-height: 40px; padding: 6px 0; border: 0; background: none; font-family: var(--display); font-size: var(--fs-base); line-height: 1.3; color: var(--speech-ink); text-align: left; white-space: nowrap; }
+.choice > span { padding: 0 3px; border-radius: 3px; }
+.choice[aria-current] > span { box-shadow: inset 0 -.5em var(--choice-mark); }
+.choice:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: var(--r-s); }
+.pointer { position: absolute; left: -34px; top: 50%; width: 30px; height: 20px; translate: 0 -50%; fill: #fff; stroke: var(--pointer-line); stroke-width: 1.8; animation: point .6s ease-in-out infinite alternate; }
+@keyframes pop { from { scale: .85; opacity: 0; } }
 
 /* Now playing and controls */
 .now { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 64px; margin: 14px 0 6px; text-align: center; }
@@ -324,16 +340,11 @@ h1, h2, h3, p { margin: 0; }
 .empty { padding: 40px 0; text-align: center; font-family: var(--display); font-size: var(--fs-base); line-height: 1.8; color: var(--ink-soft); }
 .crate-foot { display: flex; align-items: center; margin-top: auto; padding-top: 10px; border-top: 2px dashed var(--edge); }
 
-/* Delete dialog: a dialogue line with answer choices */
-dialog { width: min(440px, calc(100vw - 32px)); padding: 24px 0 0; overflow: visible; border: 0; background: none; color: var(--ink); }
-dialog::backdrop { background: var(--backdrop); backdrop-filter: blur(3px); }
-dialog .dialogue { width: 100%; margin: 0; padding: 24px 26px 20px; }
-dialog h2 { font-family: var(--display); font-size: var(--fs-xl); font-weight: 400; }
-.delete-title { margin: 10px 0 4px; font-family: var(--body); font-size: var(--fs-md); line-height: 1.6; overflow-wrap: anywhere; }
-.delete-note { font-family: var(--body); font-size: var(--fs-sm); color: var(--ink-soft); }
-.delete-error { margin-top: 6px; font-family: var(--body); font-size: var(--fs-sm); color: var(--danger-dark); }
-.choices { display: flex; flex-direction: column; align-items: flex-end; margin-top: 4px; }
-.choices .choice { min-width: 160px; }
+/* Delete confirmation: K.K.'s question docked at the bottom, choices above its right end,
+   screen behind left visible like an NH conversation. */
+dialog { position: fixed; inset: auto 0 18px; width: min(620px, calc(100vw - 24px)); margin: 0 auto; padding: 120px 0 0; overflow: visible; border: 0; background: none; color: var(--ink); }
+dialog::backdrop { background: color-mix(in srgb, var(--drop) 12%, #0000); }
+dialog .dialogue { min-height: 104px; margin: 0; padding: 26px 34px 26px 32px; font-size: var(--fs-lg); }
 
 /* Phone notification */
 .toast { position: fixed; z-index: 10; top: 12px; left: 50%; width: min(360px, calc(100vw - 24px)); padding: 12px 16px; border-radius: var(--r-lg); background: var(--surface); box-shadow: 0 5px 0 var(--shadow), 0 18px 30px -12px color-mix(in srgb, var(--drop) 50%, #0000); animation: drop .35s cubic-bezier(.2, 1.4, .4, 1) both; translate: -50% 0; }
@@ -426,7 +437,6 @@ dialog h2 { font-family: var(--display); font-size: var(--fs-xl); font-weight: 4
   .player > .booth { grid-area: booth; height: auto; min-height: 180px; margin-top: 10px; }
   .player > .dialogue { grid-area: dialogue; }
   /* Dialogue sits beside the stage here: the tail points left at K.K. */
-  .player > .dialogue::before { left: -6px; top: 50%; translate: -50% -50%; rotate: -90deg; }
   .player > .now { grid-area: now; }
   .player > .progress { grid-area: progress; }
   .player > .transport { grid-area: transport; }
@@ -442,8 +452,8 @@ dialog h2 { font-family: var(--display); font-size: var(--fs-xl); font-weight: 4
   .choice { min-height: 44px; }
 }
 /* Squishy buttons: press squashes, release springs back; hover gives a little wiggle. */
-.round, .request button, .choice, .text-button { transition: scale .3s cubic-bezier(.3, 1.8, .5, 1), transform .08s, box-shadow .08s, background-color .15s; }
-.round:active:enabled, .request button:active:enabled, .choice:active:enabled { scale: 1.06 .9; transition-duration: .08s; }
+.round, .request button, .text-button { transition: scale .3s cubic-bezier(.3, 1.8, .5, 1), transform .08s, box-shadow .08s, background-color .15s; }
+.round:active:enabled, .request button:active:enabled { scale: 1.06 .9; transition-duration: .08s; }
 .text-button:active:enabled { scale: .94; transition-duration: .08s; }
 @media (hover: hover) {
   .round:hover:enabled, .request button:hover:enabled { animation: wiggle .45s ease-in-out; }
@@ -521,7 +531,6 @@ dialog h2 { font-family: var(--display); font-size: var(--fs-xl); font-weight: 4
   .desktop-layout .player > .booth { grid-area: booth; height: clamp(110px, calc(100dvh - 140px), 220px); min-height: 0; margin-top: 10px; }
   .desktop-layout .player > .dialogue { grid-area: dialogue; margin-top: 18px; padding: 16px 14px 10px; }
   .desktop-layout .player > .dialogue:has(.dialogue-dismiss) { padding-right: 66px; }
-  .desktop-layout .player > .dialogue::before { left: -6px; top: 50%; translate: -50% -50%; rotate: -90deg; }
   .desktop-layout .player[data-attention=false] > .dialogue { display: none; }
   .desktop-layout .player > .now { grid-area: now; min-height: 0; margin: 8px 0 4px; }
   .desktop-layout .now h3 { font-size: 16px; -webkit-line-clamp: 2; }
@@ -554,7 +563,7 @@ dialog h2 { font-family: var(--display); font-size: var(--fs-xl); font-weight: 4
   .desktop-layout .mini-meta span { min-width: 0; margin-left: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .desktop-layout .player > .dialogue { display: none; }
   .desktop-layout .player[data-attention=true] > .dialogue { display: block; position: absolute; z-index: 5; inset: 0; width: auto; min-height: 0; margin: 0; padding: 12px; border-radius: var(--r-sm); font-size: var(--fs-xs); overflow: auto; box-shadow: none; }
-  .desktop-layout .dialogue .nametag, .desktop-layout .dialogue .next, .desktop-layout .dialogue .choice, .desktop-layout .dialogue-dismiss { display: none; }
+  .desktop-layout .dialogue .nametag, .desktop-layout .dialogue .next, .desktop-layout .dialogue .choices, .desktop-layout .dialogue-dismiss { display: none; }
   .desktop-layout .prop.cosmos, .desktop-layout .prop.tulips, .desktop-layout .foreground, .desktop-layout .booth[data-sky] .fx .critter, .desktop-layout .bubble, .desktop-layout .note, .desktop-layout .zzz, .desktop-layout .huh { display: none; }
 }
 /* Dismiss recoverable notices without leaving the mini player. Auth errors retain reconnect. */

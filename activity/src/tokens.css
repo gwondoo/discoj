@@ -19,8 +19,16 @@
   --accent: #2aa18d; --accent-dark: #1d7a6c; --accent-soft: #d9f3eb;
   --attention: #f8d24a; --attention-dark: #d6a72c; --attention-hover: #fbd96f;
   --orange: #f0a33c;
-  --highlight: #e0702a; /* item names in K.K.'s lines, like NH dialogue */
   --danger: #c9533f; --danger-dark: #a8412f; --danger-soft: #fde4dc;
+
+  /* NH dialogue and choices (DESIGN-v2.md 3.2; reference R2–R4). Highlight colors are the
+     game's hues darkened to pass WCAG AA on --speech. */
+  --speech: #fff9e3; --speech-ink: var(--ink); --next-mark: #ffb600;
+  --tag-kk: #f0a33c; --on-tag-kk: #4a3520;
+  --choice-bg: #fff0a1; --choice-mark: #ffce00;
+  --system-bg: #2e3d5c; --on-system: #fff; --system-hl: #8fd3ff;
+  --hl-title: #00788c; --hl-person: #c0392f; --hl-place: #2867b0;
+  --pointer-line: #6b5d4c;
 
   /* Type: Jua for headings, labels and buttons; Gowun Dodum for running text. */
   --display: "Jua", "Gowun Dodum", -apple-system, "Apple SD Gothic Neo", sans-serif;

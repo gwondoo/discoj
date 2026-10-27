@@ -386,6 +386,7 @@ export class Discoj {
   previewNotice(text: string, error = false, temporary = false) { this.setNotice(text, error, temporary); }
   previewReaction(title: string) { this.react(reaction(addLines[0], title)); }
   previewCrowd(crowd: Fan[]) { this.crowd = crowd; this.emit(); }
+  previewReconnect() { this.needsReconnect = true; this.setNotice('인증을 완료하지 못했어요. 다시 연결해 주세요.', true); }
 
   // Seek to a position in seconds; resolves false when it was not applied.
   seek = async (seconds: number): Promise<boolean> => {
