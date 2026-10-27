@@ -328,7 +328,8 @@ h1, h2, h3, p { margin: 0; }
 @keyframes shimmer { from { background-position: 100% 0, 0 0; } to { background-position: -50% 0, 0 0; } }
 .tracks li.active[data-state=playing] .sleeve i { animation: spin 1.8s linear infinite; }
 /* Spacing is margin, not padding: with line-clamp, padding would show a sliver of the third line. */
-.track-play { flex: 1; min-width: 0; margin: 6px 0; padding: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; border: 0; background: none; text-align: left; font-size: var(--fs-md); line-height: 1.5; color: var(--ink); overflow-wrap: anywhere; }
+.track-play { flex: 1; min-width: 0; margin: 6px 0; padding: 0; display: flex; flex-direction: column; border: 0; background: none; text-align: left; font-size: var(--fs-md); line-height: 1.5; color: var(--ink); overflow-wrap: anywhere; }
+.track-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .track-play::before { content: ""; position: absolute; inset: 0; border-radius: var(--r-md); }
 .tracks li.active .track-play { font-family: var(--display); font-size: var(--fs-base); color: var(--accent-dark); }
 /* "플리" badge replaces leading playlist labels in titles (splitPlaylist). */
@@ -606,3 +607,21 @@ button.hint.primary:hover:enabled { color: var(--on-accent); filter: brightness(
   filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--drop) 25%, #0000));
 }
 .dock-dialogue .player > .dialogue:not([data-quiet]) .nametag { top: -12px; left: 30px; font-size: var(--fs-base); padding: 3px 16px; }
+
+/* Requester (DESIGN-v2.md 1.3): NH colors people's names red in speech. */
+.dialogue[data-person] em { color: var(--hl-person); }
+.now-by { display: flex; align-items: center; gap: 6px; margin: 2px 0 0; font-size: var(--fs-sm); color: var(--ink-soft); }
+.now-by img, .tracks .by img { width: 18px; height: 18px; border-radius: 50%; flex: none; }
+.now-by b { color: var(--ink); }
+.tracks .by { display: flex; align-items: center; gap: 5px; margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+
+/* Audience: avatars sitting at the front edge of the stage, requester first with a sparkle. */
+.audience { position: absolute; z-index: 5; right: 14px; bottom: 10px; display: flex; margin: 0; padding: 0; list-style: none; pointer-events: auto; }
+.audience li { width: 30px; height: 30px; margin-left: -6px; border-radius: 50%; border: 2px solid var(--frame); background: var(--frame); box-shadow: 0 1px 3px var(--hud-shade); }
+.audience img { width: 100%; height: 100%; border-radius: 50%; display: block; }
+.audience li[data-star] { position: relative; z-index: 1; width: 36px; height: 36px; margin-top: -6px; border-color: var(--choice-mark); }
+.audience li[data-star]::after { content: '✦'; position: absolute; top: -9px; right: -5px; font-size: 13px; color: var(--choice-mark); text-shadow: 0 1px 2px var(--hud-shade); animation: twinkle 1.6s ease-in-out infinite alternate; }
+.audience .more { display: grid; place-items: center; font: 700 11px/1 var(--display); color: var(--ink); }
+@keyframes twinkle { from { opacity: .45; scale: .85; } to { opacity: 1; scale: 1.1; } }
+@media (prefers-reduced-motion: reduce) { .audience li[data-star]::after { animation: none; } }
+@media (max-width: 560px) { .audience li { width: 24px; height: 24px; } .audience li[data-star] { width: 28px; height: 28px; margin-top: -4px; } }

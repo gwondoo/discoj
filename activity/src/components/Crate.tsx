@@ -5,6 +5,7 @@ import {thumbnailUrl} from '../lib/thumbnail.ts';
 import {displayTitle, splitPlaylist} from '../lib/title.ts';
 import {offline} from '../lib/playback-status.ts';
 import {Pointer} from './Pointer.tsx';
+import {requesterOf} from '../lib/requester.ts';
 
 // Each title gets a stable sleeve color so the crate reads like a shelf of records.
 function sleeveHue(title: string) {
@@ -59,10 +60,11 @@ export function Crate({view, app}: {view: View, app: Discoj}) {
             const title = displayTitle(track.title);
             const {playlist, text} = splitPlaylist(title);
             const active = current?.url === track.url;
+            const by = requesterOf(track, view.crowd);
             return (
               <li key={track.number} className={active ? 'active' : undefined} data-state={active ? current?.state : undefined}>
                 <Sleeve key={track.url} title={title} url={track.url}/>
-                <button className="track-play" disabled={!view.canControl} onClick={() => app.control('select', track.number)} aria-label={title + ' 재생'}>{playlist && <span className="plist" aria-hidden="true">플리</span>}{text}</button>
+                <button className="track-play" disabled={!view.canControl} onClick={() => app.control('select', track.number)} aria-label={title + ' 재생'}><span className="track-text">{playlist && <span className="plist" aria-hidden="true">플리</span>}{text}</span>{by && <span className="by"><img src={by.avatar} alt="" loading="lazy" draggable={false}/>{by.name}</span>}</button>
                 {/* The pasted label and spinning record already say "playing"; a badge only for states they can't show. */}
                 {active
                   ? (unknown || current?.state !== 'playing') && <span className="now-badge" data-state={unknown ? 'unknown' : 'paused'}>{unknown ? '확인 필요' : '일시정지'}</span>

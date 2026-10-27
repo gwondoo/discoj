@@ -120,6 +120,14 @@ class PlaylistTests(unittest.IsolatedAsyncioTestCase):
             command.to_dict(bot.tree)
         await bot.close()
 
+    async def test_requester_is_kept_per_item_across_restart(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'numbers.json'
+            playlist = Playlist(self.youtube, numbers_path=path)
+            await playlist.add('https://youtu.be/12345678901', 42)
+            playlist = Playlist(self.youtube, numbers_path=path)
+            self.assertEqual([item['requested_by'] for item in await playlist.list()], ['42'])
+
     async def test_numbers_survive_restart_and_are_not_reused(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'numbers.json'

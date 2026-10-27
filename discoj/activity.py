@@ -139,6 +139,17 @@ class Activity:
             pass
         return response
 
+    def requester(self, user_id):
+        # Only a display name and avatar; the member cache may miss people, then the client
+        # falls back to the Activity's participant list or shows no requester.
+        guild = self.bot.get_guild(self.bot.guild_id)
+        member = guild.get_member(int(user_id)) if guild and user_id else None
+        if not user_id:
+            return None
+        if not member:
+            return {'id': user_id}
+        return {'id': user_id, 'name': member.display_name, 'avatar': str(member.display_avatar.url)}
+
     async def state(self, request):
         await self.authenticate(request)
         try:
@@ -148,7 +159,8 @@ class Activity:
         return web.json_response({**({} if request.query.get('queueOnly') == '1' else self.playback_state()),
             'playlistUrl': self.playback.playlist.youtube.url,
             'items': [{'number': item['number'], 'title': item['title'],
-                       'url': 'https://www.youtube.com/watch?v=' + item['video_id']} for item in items]},
+                       'url': 'https://www.youtube.com/watch?v=' + item['video_id'],
+                       'requestedBy': self.requester(item.get('requested_by'))} for item in items]},
             headers={'Cache-Control': 'no-store'})
 
     async def control(self, request):

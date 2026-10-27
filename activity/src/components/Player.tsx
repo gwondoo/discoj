@@ -6,6 +6,7 @@ import {Progress} from './Progress.tsx';
 import {displayTitle, splitPlaylist} from '../lib/title.ts';
 import {Icon} from './icons.tsx';
 import {Volume} from './Volume.tsx';
+import {requesterOf} from '../lib/requester.ts';
 import {offline as isOffline, type Status} from '../lib/playback-status.ts';
 
 // connecting and error say nothing here: the notice carries their message.
@@ -31,7 +32,10 @@ export function Player({view, app}: {view: View, app: Discoj}) {
   // Short confirmations go to the phone toast; the dialogue keeps statuses and errors.
   const spoken = notice.temporary ? '' : notice.text;
   const reaction = !spoken && !disconnected ? view.reaction : null;
-  const line = spoken || (disconnected ? statusLines.disconnected : reaction ? reaction.text : statusLines[status]);
+  const requester = !loading && current ? requesterOf(view.snapshot?.items.find(item => item.url === current.url), view.crowd) : null;
+  // K.K. names the requester while playing; the name gets NH's person color (DESIGN-v2.md 1.3).
+  const credit = status === 'playing' && requester ? `${requester.name}님 신청곡, 신나게 틀고 있어요!` : '';
+  const line = spoken || (disconnected ? statusLines.disconnected : reaction ? reaction.text : credit || statusLines[status]);
   const title = loading ? displayTitle(loading.title, '선택한 곡') : current ? displayTitle(current.title) : '연결된 유튜브 재생 탭이 없어요';
   const heading = splitPlaylist(title);
   const playing = current?.state === 'playing';
@@ -46,8 +50,8 @@ export function Player({view, app}: {view: View, app: Discoj}) {
           <span className="state-pill" data-scene={scene}>{statusLabels[status]}</span>
         </div>
       </div>
-      <DjBooth scene={scene}/>
-      <Dialogue speaker="K.K." text={line} quiet={!spoken && !reaction && !disconnected} highlight={reaction?.highlight}
+      <DjBooth scene={scene} crowd={view.crowd} star={requester?.id}/>
+      <Dialogue speaker="K.K." text={line} quiet={!spoken && !reaction && !disconnected} highlight={reaction?.highlight ?? (line === credit ? requester?.name : undefined)} person={line === credit}
         system={isOffline(status) || (notice.error && Boolean(spoken))}
         onDismiss={notice.error && !view.needsReconnect ? app.dismissNotice : undefined}>
         {view.needsReconnect && <Choices label="다시 연결" choices={[{label: '다시 연결할게!', onSelect: app.start}]} autoFocus={false}/>}
@@ -58,6 +62,7 @@ export function Player({view, app}: {view: View, app: Discoj}) {
           <h3 title={title}>{heading.playlist && <span className="plist"><span aria-hidden="true">플리</span><span className="sr-only">플레이리스트</span></span>}{heading.text}</h3>
           {current && !loading && <button className="yt-link" onClick={() => app.openYouTube(current.url)} aria-label="유튜브에서 보기" title="유튜브에서 보기"><Icon name="external"/></button>}
         </div>
+        {requester && <p className="now-by"><img src={requester.avatar} alt="" draggable={false}/><span><b>{requester.name}</b>님 신청곡</span></p>}
         <p className="mini-meta" aria-hidden="true"><Icon name={view.volume === 0 ? 'mute' : 'volume'}/>{view.volume}%<span>· 눌러서 열면 조작할 수 있어요</span></p>
       </div>
       <Progress view={view} app={app}/>

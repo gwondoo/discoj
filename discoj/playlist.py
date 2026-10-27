@@ -69,6 +69,7 @@ class Playlist:
             data = await self.youtube.insert(vid)
             item = {'id': data['id'], 'video_id': vid,
                     'title': data.get('snippet', {}).get('title') or '추가된 영상'}
+            self.numbers.set_requester(self.youtube.playlist_id, data['id'], user_id)
             self.recent_additions[vid] = (data['id'], time.monotonic(), item)
             self.queue_items = self.numbers.assign(self.youtube.playlist_id, items + [item])
             self.cached_items, self.cache_time = self.queue_items, 0

@@ -14,7 +14,10 @@ Extension routes on port 18766 are never forwarded.
 `current` is null when the selected extension tab has not reported for 45
 seconds. Otherwise it contains only `title`, canonical YouTube `url`, `state`
 (`playing` or `paused`), and integer `volume` (0–100). Queue items contain
-`number`, `title`, and canonical YouTube `url`. Refreshes use the playlist's
+`number`, `title`, canonical YouTube `url`, and `requestedBy`: `null` for songs
+added before requesters were recorded, otherwise `{id}` plus `name` and `avatar`
+when the bot's member cache knows the user. The requester's Discord user ID is
+stored with the track number file for both Activity and `/추가` adds. Refreshes use the playlist's
 in-memory browser queue; only its initial load needs a YouTube read.
 
 Supported control actions: `previous`, `next`, `play`, `pause`, `volume`, `select`.

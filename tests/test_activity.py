@@ -39,9 +39,12 @@ class ActivityTests(unittest.IsolatedAsyncioTestCase):
         self.guild = Mock()
         self.guild.get_channel.return_value = self.channel
         self.guild.fetch_member = AsyncMock(return_value=object())
+        self.guild.get_member.return_value = SimpleNamespace(
+            display_name='Isabelle', display_avatar=SimpleNamespace(url='https://cdn.discordapp.com/a.png'))
         self.bot = SimpleNamespace(guild_id=1, channel_id=2, excluded=set(), get_guild=lambda _: self.guild)
         self.playlist = SimpleNamespace(browser_queue=AsyncMock(return_value=[
-            {'id': 'private-item-id', 'number': 15, 'title': '<script>song</script>', 'video_id': '12345678901'}]),
+            {'id': 'private-item-id', 'number': 15, 'title': '<script>song</script>', 'video_id': '12345678901',
+             'requested_by': '77'}]),
             youtube=SimpleNamespace(url='https://www.youtube.com/playlist?list=test'))
         self.playback = Playback('private-extension-token', clock=lambda: self.now, playlist=self.playlist)
         self.playback.data = {'title': 'Current', 'url': 'https://www.youtube.com/watch?v=12345678901',
@@ -119,6 +122,8 @@ class ActivityTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(response.status, 200)
             data = await response.json()
             self.assertEqual(data['items'][0]['number'], 15)
+            self.assertEqual(data['items'][0]['requestedBy'],
+                             {'id': '77', 'name': 'Isabelle', 'avatar': 'https://cdn.discordapp.com/a.png'})
             self.assertEqual(data['current']['volume'], 100)
             text = str(data)
             for private in ('private-extension-token', 'private-browser-session', 'private-item-id', 'discord-access'):

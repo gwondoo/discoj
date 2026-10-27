@@ -1,5 +1,7 @@
 import {useEffect, useState} from 'react';
 import type {Scene} from '../lib/types.ts';
+import type {Fan} from '../discoj.ts';
+import {defaultAvatar} from '../lib/requester.ts';
 
 export type Sky = 'morning' | 'day' | 'evening' | 'night';
 
@@ -59,7 +61,26 @@ function HudClock() {
   );
 }
 
-export function DjBooth({scene}: {scene: Scene}) {
+// Everyone with the Activity open sits in front of the stage; the current song's requester
+// is in the front row with a sparkle (DESIGN-v2.md 1.3). More than seven become "+N".
+function Audience({crowd, star}: {crowd: Fan[], star?: string}) {
+  if (!crowd.length) return null;
+  const seated = [...crowd].sort((a, b) => Number(b.id === star) - Number(a.id === star));
+  const shown = seated.slice(0, seated.length > 7 ? 6 : 7);
+  const names = crowd.map(fan => fan.name).join(', ');
+  return (
+    <ul className="audience" aria-label={`같이 듣는 사람 ${crowd.length}명: ${names}`}>
+      {shown.map(fan => (
+        <li key={fan.id} data-star={fan.id === star || undefined} title={fan.name}>
+          <img src={fan.avatar ?? defaultAvatar(fan.id)} alt="" draggable={false}/>
+        </li>
+      ))}
+      {shown.length < seated.length && <li className="more" aria-hidden="true">+{seated.length - shown.length}</li>}
+    </ul>
+  );
+}
+
+export function DjBooth({scene, crowd = [], star}: {scene: Scene, crowd?: Fan[], star?: string}) {
   const sky = useSky();
   return (
     <div className="booth" data-scene={scene} data-sky={sky}>
@@ -89,6 +110,7 @@ export function DjBooth({scene}: {scene: Scene}) {
         <Prop name="windflowers"/><Prop name="pansies"/>
       </div>
       <HudClock/>
+      <Audience crowd={crowd} star={star}/>
       <div className="fx" aria-hidden="true">
         <span className="note n1">♪</span><span className="note n2">♫</span>
         <span className="zzz z1">z</span><span className="zzz z2">z</span><span className="zzz z3">Z</span>

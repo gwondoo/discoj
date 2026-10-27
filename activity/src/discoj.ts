@@ -1,3 +1,4 @@
+import {defaultAvatar} from './lib/requester.ts';
 import {DiscordSDK} from '@discord/embedded-app-sdk';
 import {FreshRead} from './lib/fresh-read.ts';
 import {PlaybackConnection} from './lib/playback-connection.ts';
@@ -27,7 +28,7 @@ interface Participant { id: string; username: string; bot: boolean; avatar?: str
 function toFan(user: Participant): Fan {
   const avatar = user.avatar
     ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=64`
-    : `https://cdn.discordapp.com/embed/avatars/${Number((BigInt(user.id) >> 22n) % 6n)}.png`;
+    : defaultAvatar(user.id);
   return {id: user.id, name: user.nickname || user.global_name || user.username, avatar};
 }
 
