@@ -5,21 +5,21 @@
 :root {
   /* Surfaces */
   --paper: #f1e7c8; --paper-dot: #e7dbb6;
-  --card: #fffaeb; --inset: #f5ebcf; --line: #eadcb6; --shadow: #e2d1a3;
+  --surface: #fffaeb; --surface-sunk: #f5ebcf; --edge: #eadcb6; --shadow: #e2d1a3;
   --bubble: #fffbe8; --bubble-shadow: #ecdcb0;
   --track: #e4d6ae;
   --hover: #fff6dc; --hover-row: #fbf1d4;
   --drop: #7a5a2a; --backdrop: #4a3b2466;
   /* Ink */
   --ink: #6b5739; --ink-soft: #8d7957; --muted: #b09e7c;
-  --on-accent: #fff; --on-yellow: #6a4f12;
+  --on-accent: #fff; --on-attention: #6a4f12;
   --button: #fff;
   /* Accents */
-  --mint: #3fbfac; --mint-dark: #2b9b8a; --mint-soft: #d9f3eb;
-  --yellow: #f7cf5c; --yellow-dark: #d6a72c; --yellow-hover: #fbd96f;
+  --accent: #3fbfac; --accent-dark: #2b9b8a; --accent-soft: #d9f3eb;
+  --attention: #f7cf5c; --attention-dark: #d6a72c; --attention-hover: #fbd96f;
   --orange: #f0a33c;
   --highlight: #e0702a; /* item names in K.K.'s lines, like NH dialogue */
-  --red: #e2705c; --red-dark: #bf5241; --red-soft: #fde4dc;
+  --danger: #e2705c; --danger-dark: #bf5241; --danger-soft: #fde4dc;
 
   /* Type: Jua for headings, labels and buttons; Gowun Dodum for running text. */
   --display: "Jua", "Gowun Dodum", -apple-system, "Apple SD Gothic Neo", sans-serif;
