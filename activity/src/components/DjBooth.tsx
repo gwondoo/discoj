@@ -39,6 +39,26 @@ function Prop({name, className = name}: {name: string, className?: string}) {
   return <img className={'prop ' + className} src={`/scene/${name}.webp`} alt="" draggable={false}/>;
 }
 
+const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
+
+// NH's on-screen clock (R8): big time with a small 오전/오후, a thin rule, then the date
+// with only the weekday in a pill. No card behind it; it sits on the scene like the game HUD.
+function HudClock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 10000);
+    return () => clearInterval(timer);
+  }, []);
+  const hour = now.getHours() % 12 || 12;
+  const minutes = String(now.getMinutes()).padStart(2, '0');
+  return (
+    <time className="hud-clock" dateTime={now.toISOString()}>
+      <span className="hud-time">{hour}<i>:</i>{minutes}<small>{now.getHours() < 12 ? '오전' : '오후'}</small></span>
+      <span className="hud-date">{now.getMonth() + 1}월 {now.getDate()}일 <b>{weekdays[now.getDay()]}</b></span>
+    </time>
+  );
+}
+
 export function DjBooth({scene}: {scene: Scene}) {
   const sky = useSky();
   return (
@@ -68,6 +88,7 @@ export function DjBooth({scene}: {scene: Scene}) {
       <div className="foreground" aria-hidden="true">
         <Prop name="windflowers"/><Prop name="pansies"/>
       </div>
+      <HudClock/>
       <div className="fx" aria-hidden="true">
         <span className="note n1">♪</span><span className="note n2">♫</span>
         <span className="zzz z1">z</span><span className="zzz z2">z</span><span className="zzz z3">Z</span>

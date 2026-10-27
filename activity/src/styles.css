@@ -1,6 +1,6 @@
 /* Island theme components. Tokens live in tokens.css. */
 :root {
-  font-family: var(--body); font-size: var(--fs-md); color: var(--ink); background: var(--paper);
+  font-family: var(--body); font-size: var(--fs-md); color: var(--ink); background: var(--app-bg);
   color-scheme: light; font-synthesis: none; -webkit-font-smoothing: antialiased;
   /* Korean wraps between words, not mid-word; very long strings (links, IDs) still break. */
   word-break: keep-all; overflow-wrap: anywhere;
@@ -9,8 +9,8 @@ h1, h2, h3, .delete-title { text-wrap: balance; }
 p, li, .now h3 { text-wrap: pretty; }
 * { box-sizing: border-box; }
 body {
-  margin: 0; min-height: 100vh; background-color: var(--paper);
-  background-image: var(--paper-pattern); background-size: 64px 64px;
+  margin: 0; min-height: 100vh; background-color: var(--app-bg);
+  background-image: var(--app-pattern); background-size: 72px 72px;
 }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -22,31 +22,32 @@ h1, h2, h3, p { margin: 0; }
 
 /* Shell */
 #root { max-width: 1160px; margin: auto; padding: 0 24px 24px; }
-.topbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; height: var(--head-h); }
-.topbar h1 { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-size: var(--fs-2xl); font-weight: 400; letter-spacing: -.3px; white-space: nowrap; }
-.logo { --icon: 20px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r-sm); background: var(--accent); color: var(--on-accent); box-shadow: 0 3px 0 var(--accent-dark); }
-.clock { display: flex; flex-direction: column; align-items: center; padding: 4px 22px 5px; border-radius: var(--r-pill); font-family: var(--display); line-height: 1.1; background: var(--surface); box-shadow: 0 3px 0 var(--shadow); }
-.clock b { font-size: 22px; font-weight: 400; }
-.clock i { font-style: normal; animation: blink 2s steps(1) infinite; }
-.clock span { font-size: var(--fs-2xs); color: var(--ink-soft); }
-.connection { justify-self: end; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: var(--r-pill); font-family: var(--display); font-size: var(--fs-sm); color: var(--ink-soft); white-space: nowrap; background: var(--surface); box-shadow: 0 3px 0 var(--shadow); }
-.connection::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
-.connection.connected { color: var(--accent-dark); }
-.connection.connected::before { background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, #0000); }
+.topbar { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px; height: var(--head-h); }
+/* NH app title: plain bold brown type straight on the app field, no badge or ribbon (R1). */
+.topbar h1 { --icon: 26px; display: flex; align-items: center; gap: 8px; font-family: var(--display); font-size: var(--fs-2xl); font-weight: 400; letter-spacing: -.3px; white-space: nowrap; color: var(--on-app); }
+.topbar h1 > svg { color: var(--accent-dark); }
+/* NH balance pill (Nook Miles / Bells): a blue blob with bold white numbers and a small
+   icon perched on its top edge. Here it counts listeners and records. */
+.counts { display: flex; gap: 10px; }
+.count-pill { --icon: 16px; position: relative; display: inline-flex; align-items: center; gap: 2px; height: 34px; padding: 4px 16px 0; border-radius: 18px 20px 17px 21px / 17px 18px 20px 19px; font-family: var(--display); font-size: var(--fs-xl); line-height: 1; color: var(--on-count); background: var(--count-bg); white-space: nowrap; }
+.count-pill > svg { position: absolute; top: -9px; left: 50%; translate: -50% 0; width: 24px; height: 18px; padding: 2px 4px; border-radius: 6px; color: var(--count-bg); background: var(--frame); }
+.count-pill small { font-size: var(--fs-sm); }
 
 .workspace { display: grid; gap: var(--gap); }
-.card { min-width: 0; outline: 2px dashed var(--edge); outline-offset: -8px; padding: var(--pad); border-radius: var(--r-xl); background: var(--surface); box-shadow: 0 6px 0 var(--shadow), 0 18px 30px -18px color-mix(in srgb, var(--drop) 40%, #0000); }
+/* NH paper card (R1/R5): cream frame around a paper face, a shallow shadow, and a slight
+   tilt. Only the frame layer tilts so text and controls stay on the pixel grid. */
+.card { position: relative; isolation: isolate; min-width: 0; padding: calc(var(--pad) + 6px); border-radius: var(--r-s); }
+.card::before { content: ""; position: absolute; z-index: -1; inset: 0; border: 9px solid var(--frame); border-radius: var(--r-s); background: var(--surface); box-shadow: 0 3px 0 var(--frame-shadow); rotate: var(--tilt, 0deg); }
+.player { --tilt: -.5deg; }
+.crate { --tilt: .4deg; }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
 .card-head h2, .pills { min-width: 0; }
 .card-head h2 { --icon: 20px; display: flex; align-items: center; gap: 8px; font-family: var(--display); font-size: var(--fs-xl); font-weight: 400; white-space: nowrap; }
 .card-head h2 > svg { color: var(--accent); }
-/* NookPhone app title: a ribbon tab with a notched tail. */
-.card-head h2 { padding: 4px 22px 4px 12px; background: var(--surface-sunk); clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%); border-radius: var(--r-pill) 0 0 var(--r-pill); }
 .text-button { --icon: 15px; display: inline-flex; align-items: center; gap: 5px; height: 30px; margin: 0 -10px; padding: 0 10px; border: 0; border-radius: var(--r-pill); background: none; font-family: var(--display); font-size: var(--fs-sm); color: var(--ink-soft); }
 .text-button:hover:enabled { color: var(--ink); background: var(--surface-sunk); }
 
 .pills { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-.listeners { --icon: 14px; display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px; border-radius: var(--r-pill); font-family: var(--display); font-size: var(--fs-sm); color: var(--accent-dark); background: var(--accent-soft); }
 .state-pill { display: inline-flex; align-items: center; height: 26px; padding: 0 12px; white-space: nowrap; border-radius: var(--r-pill); font-family: var(--display); font-size: var(--fs-sm); color: var(--ink-soft); background: var(--surface-sunk); }
 .state-pill[data-scene=playing] { color: var(--on-accent); background: var(--accent); }
 .state-pill[data-scene=paused] { color: var(--on-attention); background: var(--attention); }
@@ -293,7 +294,6 @@ h1, h2, h3, p { margin: 0; }
 
 /* Record crate */
 .crate { display: flex; flex-direction: column; min-height: 0; }
-.count { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: var(--r-pill); font-size: var(--fs-sm); color: var(--accent-dark); background: var(--accent-soft); }
 .request { --icon: 18px; display: flex; align-items: center; gap: 8px; height: 52px; margin: 14px 0 10px; padding: 0 6px 0 16px; border-radius: var(--r-pill); background: var(--button); box-shadow: inset 0 0 0 3px var(--edge); }
 .request:focus-within { box-shadow: inset 0 0 0 3px var(--accent); }
 .request > svg { color: var(--muted); }
@@ -391,10 +391,8 @@ dialog .dialogue { min-height: 104px; margin: 0; padding: 26px 34px 26px 32px; f
   :root { --gap: 14px; --pad: 16px; --head-h: 58px; }
   #root { padding: 0 12px 16px; }
   .topbar { grid-template-columns: 1fr auto; }
-  .clock { display: none; }
   .topbar h1 { font-size: 19px; }
   .logo { width: 32px; height: 32px; border-radius: 11px; --icon: 18px; }
-  .card { border-radius: 24px; }
   .card-head h2 { font-size: var(--fs-lg); }
   .booth { margin-top: 12px; border-radius: var(--r-md); }
   .dialogue { margin-top: 24px; min-height: 54px; padding: 14px 30px 14px 18px; font-size: var(--fs-md); }
@@ -412,7 +410,6 @@ dialog .dialogue { min-height: 104px; margin: 0; padding: 26px 34px 26px 32px; f
   .sleeve i { width: 30px; height: 30px; }
 }
 @media (max-width: 360px) {
-  .listeners { display: none; }
   .request > svg { display: none; }
   .request { padding-left: 12px; }
 }
@@ -421,7 +418,6 @@ dialog .dialogue { min-height: 104px; margin: 0; padding: 26px 34px 26px 32px; f
 @media (min-width: 640px) and (max-height: 560px) {
   :root { --head-h: 50px; --pad: 14px; --gap: 14px; }
   #root { max-width: 1160px; padding-bottom: 14px; }
-  .clock { display: none; }
   .topbar { grid-template-columns: 1fr auto; }
   .card-head { min-height: 28px; }
   .dialogue { margin-top: 24px; min-height: 0; padding: 12px 16px 14px; font-size: var(--fs-md); }
@@ -459,6 +455,16 @@ dialog .dialogue { min-height: 104px; margin: 0; padding: 26px 34px 26px 32px; f
   .round:hover:enabled, .request button:hover:enabled { animation: wiggle .45s ease-in-out; }
 }
 @keyframes wiggle { 25% { rotate: -5deg; } 60% { rotate: 4deg; } 85% { rotate: -1deg; } }
+
+/* HUD clock on the stage (R8): white type straight on the scene with a soft shade so it
+   reads on every sky; time > date ≈ 오전/오후 > weekday pill. */
+.hud-clock { position: absolute; z-index: 6; left: 16px; bottom: 12px; display: grid; justify-items: start; gap: 4px; font-family: var(--display); line-height: 1; color: var(--hud-ink); text-shadow: 0 1px 3px var(--hud-shade); pointer-events: none; }
+.hud-time { display: flex; align-items: baseline; gap: 1px; padding-bottom: 5px; border-bottom: 2px solid var(--hud-ink); font-size: 30px; box-shadow: 0 2px 2px -2px var(--hud-shade); }
+.hud-time i { font-style: normal; animation: blink 2s steps(1) infinite; }
+.hud-time small { margin-left: 5px; font-size: var(--fs-md); }
+.hud-date { display: flex; align-items: center; gap: 6px; font-size: var(--fs-sm); }
+.hud-date b { padding: 2px 7px; border-radius: var(--r-pill); font-weight: 400; font-size: var(--fs-xs); color: var(--accent-dark); background: var(--hud-ink); text-shadow: none; }
+@media (max-width: 560px) { .hud-clock { left: 12px; bottom: 8px; } .hud-time { font-size: 24px; } .hud-date { display: none; } .hud-time { border: 0; padding: 0; box-shadow: none; } }
 
 /* Island critters: butterflies in morning/day, fireflies in evening/night. */
 .fx .critter { display: none; opacity: 1; pointer-events: none; }
@@ -503,7 +509,6 @@ dialog .dialogue { min-height: 104px; margin: 0; padding: 26px 34px 26px 32px; f
 @media (min-width: 860px) and (max-height: 720px) {
   .desktop-layout { --head-h: 44px; --pad: 14px; --gap: 16px; }
   .desktop-layout .topbar h1 { font-size: var(--fs-xl); }
-  .desktop-layout .clock { display: none; }
   .desktop-layout .topbar { grid-template-columns: 1fr auto; }
   .desktop-layout .player[data-attention=false] > .dialogue { display: none; }
   .desktop-layout .now { min-height: 54px; margin: 10px 0 4px; }
@@ -524,7 +529,6 @@ dialog .dialogue { min-height: 104px; margin: 0; padding: 26px 34px 26px 32px; f
   .desktop-layout { --head-h: 40px; --pad: 12px; --gap: 12px; }
   .desktop-layout #root { display: block; height: auto; max-width: 1160px; padding: 0 14px 14px; }
   .desktop-layout .topbar { height: 40px; grid-template-columns: 1fr auto; }
-  .desktop-layout .clock { display: none; }
   .desktop-layout .workspace { grid-template-columns: minmax(0, 1fr); }
   .desktop-layout .player { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "head head" "booth ." "booth dialogue" "booth now" "booth progress" "booth transport" "booth ."; grid-template-rows: auto 1fr auto auto auto auto 1fr; gap: 0 18px; }
   .desktop-layout .player > .card-head { grid-area: head; }
@@ -554,7 +558,7 @@ dialog .dialogue { min-height: 104px; margin: 0; padding: 26px 34px 26px 32px; f
   .desktop-layout .player { position: relative; display: grid; height: 100%; min-height: 0; padding: 10px; border-radius: 14px; grid-template-columns: minmax(72px, 34%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "booth head" "booth now"; gap: 6px 14px; overflow: hidden; box-shadow: none; }
   .desktop-layout .player > .booth { grid-area: booth; height: auto; min-height: 0; max-height: none; margin: 0; border-radius: 10px; box-shadow: none; }
   .desktop-layout .player > .card-head { grid-area: head; min-height: 0; justify-content: flex-start; }
-  .desktop-layout .card-head h2, .desktop-layout .listeners { display: none; }
+  .desktop-layout .card-head h2 { display: none; }
   .desktop-layout .state-pill { height: 20px; padding: 0 8px; font-size: var(--fs-2xs); max-width: 100%; }
   .desktop-layout .player > .now { grid-area: now; min-height: 0; margin: 0; text-align: left; align-items: flex-start; justify-content: center; gap: 8px; overflow: hidden; }
   .desktop-layout .now h3 { font-size: clamp(13px, 5.5vh, 18px); line-height: 1.35; -webkit-line-clamp: 3; }

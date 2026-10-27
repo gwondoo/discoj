@@ -43,7 +43,6 @@ export function Player({view, app}: {view: View, app: Discoj}) {
       <div className="card-head">
         <h2 id="now-heading"><Icon name="disc"/>{current?.state === 'paused' ? '일시정지한 곡' : '지금 듣는 곡'}</h2>
         <div className="pills">
-          {view.crowd.length > 0 && <span className="listeners"><Icon name="headphones"/>{view.crowd.length}명</span>}
           <span className="state-pill" data-scene={scene}>{statusLabels[status]}</span>
         </div>
       </div>
