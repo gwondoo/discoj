@@ -56,3 +56,8 @@
   --stage-h: 300px;
   --gap: 20px; --pad: 20px; --head-h: 64px;
 }
+
+/* Palette candidates for comparison (?palette=wood|mint|sunset). See DESIGN-v2.md 3.2 --app-bg. */
+:root[data-palette=wood] { /* K.K.의 어쿠스틱 기타와 광장 나무 무대 */ --app-bg: #ead9b4; --app-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='%23dfcb9f'%3E%3Cpath d='M14 10v13.5a4 4 0 1 1-2-3.4V8l9-2v4z'/%3E%3Cpath d='M46 40c4-3 13-3 16 0 2 3-3 12-8 15-5-3-10-12-8-15z'/%3E%3Ccircle cx='56' cy='14' r='2.4'/%3E%3Ccircle cx='18' cy='54' r='2.4'/%3E%3C/g%3E%3C/svg%3E"); --count-bg: #7b4f2c; --frame-shadow: #c9b07e; }
+:root[data-palette=mint] { /* 너굴폰 기본 UI의 민트 */ --app-bg: #bfe6d6; --app-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='%23addcc8'%3E%3Cpath d='M14 10v13.5a4 4 0 1 1-2-3.4V8l9-2v4z'/%3E%3Cpath d='M46 40c4-3 13-3 16 0 2 3-3 12-8 15-5-3-10-12-8-15z'/%3E%3Ccircle cx='56' cy='14' r='2.4'/%3E%3Ccircle cx='18' cy='54' r='2.4'/%3E%3C/g%3E%3C/svg%3E"); --count-bg: #1f7d6f; --frame-shadow: #94c9b3; }
+:root[data-palette=sunset] { /* 토요일 저녁 광장 공연의 노을 */ --app-bg: #f5d3ae; --app-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='%23eec59a'%3E%3Cpath d='M14 10v13.5a4 4 0 1 1-2-3.4V8l9-2v4z'/%3E%3Cpath d='M46 40c4-3 13-3 16 0 2 3-3 12-8 15-5-3-10-12-8-15z'/%3E%3Ccircle cx='56' cy='14' r='2.4'/%3E%3Ccircle cx='18' cy='54' r='2.4'/%3E%3C/g%3E%3C/svg%3E"); --count-bg: #a8532e; --frame-shadow: #dcae80; }

@@ -575,3 +575,14 @@ dialog .dialogue { min-height: 104px; margin: 0; padding: 26px 34px 26px 32px; f
 .dialogue:has(.dialogue-dismiss) { padding-right: 66px; }
 @media (pointer: coarse) { .dialogue-dismiss { min-height: 40px; } }
 
+
+/* The player card isolates its frame layer, so lift the whole card above the crate for the docked bubble. */
+.dock-dialogue .player { z-index: 2; }
+/* Variant (?dock): K.K.'s full dialogue docks at the bottom center of the screen like NH's,
+   floating over the cards. The everyday one-line status stays inside the player card. */
+.dock-dialogue .player > .dialogue:not([data-quiet]) {
+  position: fixed; z-index: 20; left: 50%; bottom: 14px; translate: -50% 0;
+  width: min(720px, calc(100vw - 28px)); min-height: 108px; margin: 0; padding: 26px 40px 28px 36px; font-size: var(--fs-lg);
+  filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--drop) 25%, #0000));
+}
+.dock-dialogue .player > .dialogue:not([data-quiet]) .nametag { top: -12px; left: 30px; font-size: var(--fs-base); padding: 3px 16px; }
