@@ -299,7 +299,7 @@ h1, h2, h3, p { margin: 0; }
 .request button svg { stroke-width: 2.6; }
 .request button:hover:enabled { background: var(--attention-hover); }
 
-.tracks { list-style: none; margin: 0 -8px; padding: 0 0 4px; max-height: 520px; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
+.tracks { list-style: none; margin: 0 -8px; padding: 0 0 4px; max-height: 520px; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
 .tracks li { position: relative; display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 6px 6px 6px 10px; border-radius: var(--r-md); }
 /* Critterpedia-style shelf (R5): thin solid rules on paper, no dashed stitching. */
 .tracks li + li::before { content: ""; position: absolute; left: 12px; right: 12px; top: 0; border-top: 1px solid var(--edge); }
@@ -511,8 +511,10 @@ button.hint.primary:hover:enabled { color: var(--on-accent); filter: brightness(
   .desktop-layout .player, .desktop-layout .crate { min-height: 0; }
   .desktop-layout .player > :not(.booth) { flex-shrink: 0; }
   .desktop-layout .player .booth { flex: 1 1 0; height: auto; min-height: 80px; max-height: 400px; }
-  .desktop-layout .crate .tracks { min-height: 0; overflow: auto; }
-  .desktop-layout .player[data-attention=true] { overflow-y: auto; }
+  .desktop-layout .crate .tracks { min-height: 0; overflow: hidden auto; }
+  /* Cards only ever scroll vertically: overflow-y alone turns overflow-x to auto, and the tilted
+     frame and audience stick out a few pixels, which showed a sideways scrollbar on macOS. */
+  .desktop-layout .player[data-attention=true] { overflow: hidden auto; }
 }
 @media (min-width: 860px) and (max-height: 720px) {
   .desktop-layout { --head-h: 44px; --pad: 14px; --gap: 16px; }
@@ -553,7 +555,7 @@ button.hint.primary:hover:enabled { color: var(--on-accent); filter: brightness(
   .desktop-layout .round { width: 40px; height: 40px; --icon: 18px; }
   .desktop-layout .round.side { width: 32px; height: 32px; --icon: 15px; }
   .desktop-layout .round.main { width: 52px; height: 52px; --icon: 23px; }
-  .desktop-layout .crate .tracks { max-height: 280px; min-height: 0; overflow: auto; }
+  .desktop-layout .crate .tracks { max-height: 280px; min-height: 0; overflow: hidden auto; }
 }
 /* Mini / very short desktop windows (Discord PIP). Discord keeps clicks for itself
    (restore/drag), so this is a read-only now-playing card: no transport or fader. */
@@ -573,7 +575,7 @@ button.hint.primary:hover:enabled { color: var(--on-accent); filter: brightness(
   .desktop-layout .mini-meta { display: flex; max-width: 100%; white-space: nowrap; overflow: hidden; align-items: center; gap: 4px; margin: 0; --icon: 13px; color: var(--ink-soft); font-size: var(--fs-xs); }
   .desktop-layout .mini-meta span { min-width: 0; margin-left: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .desktop-layout .player > .dialogue { display: none; }
-  .desktop-layout .player[data-attention=true] > .dialogue { display: block; position: absolute; z-index: 5; inset: 0; width: auto; min-height: 0; margin: 0; padding: 12px; border-radius: var(--r-sm); font-size: var(--fs-xs); overflow: auto; box-shadow: none; }
+  .desktop-layout .player[data-attention=true] > .dialogue { display: block; position: absolute; z-index: 5; inset: 0; width: auto; min-height: 0; margin: 0; padding: 12px; border-radius: var(--r-sm); font-size: var(--fs-xs); overflow: hidden auto; box-shadow: none; }
   .desktop-layout .dialogue .nametag, .desktop-layout .dialogue .next, .desktop-layout .dialogue .choices, .desktop-layout .dialogue-dismiss { display: none; }
   .desktop-layout .prop.cosmos, .desktop-layout .prop.tulips, .desktop-layout .foreground, .desktop-layout .booth[data-sky] .fx .critter, .desktop-layout .bubble, .desktop-layout .note, .desktop-layout .zzz, .desktop-layout .huh { display: none; }
 }
