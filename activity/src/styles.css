@@ -39,6 +39,10 @@ h1, h2, h3, p { margin: 0; }
 .card { position: relative; isolation: isolate; min-width: 0; padding: calc(var(--pad) + 6px); border-radius: var(--r-s); }
 .card::before { content: ""; position: absolute; z-index: -1; inset: 0; border: 9px solid var(--frame); border-radius: var(--r-s); background: var(--surface); box-shadow: 0 3px 0 var(--frame-shadow); rotate: var(--tilt, 0deg); }
 .player { --tilt: -.5deg; }
+/* The player card can scroll (desktop, while K.K. speaks). Its tilted frame's corners would poke
+   past the bottom (sin .5deg × half the width: 2px at 490px, 4px at 830px) and show a scrollbar,
+   so the frame sits 5px inside vertically. */
+.player::before { inset: 5px 0; }
 .crate { --tilt: .4deg; }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
 .card-head h2 { min-width: 0; }
