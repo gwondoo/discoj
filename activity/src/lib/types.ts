@@ -16,6 +16,8 @@ export interface Track {
   number: number;
   title: string;
   url: string;
+  // Who added it, from /api/state. `name`/`avatar` are missing when the bot can't see the member.
+  requestedBy?: {id: string, name?: string, avatar?: string} | null;
 }
 
 export interface Snapshot {

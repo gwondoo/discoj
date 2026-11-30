@@ -7,10 +7,12 @@ const a = item('12345678901',1), b = item('abcdefghijk',2), c = item('ABCDEFGHIJ
 function player(current = a.video_id) {
   const events = {}, navigation = [], messages = [];
   let receive, now = 100000, saved = null;
-  const video = {readyState:4, paused:false, ended:false};
+  const stored = new Map();
+  const video = {readyState:4, paused:false, ended:false, volume:1, muted:false};
   Object.defineProperty(video, 'currentTime', {configurable:true, get: () => 1234, set: () => {throw Error('Unexpected seek');}});
   video.play = video.pause = video.load = () => {throw Error('Unexpected playback interruption');};
   const context = {URL, Set, setTimeout, Date:{now:()=>now},
+    sessionStorage:{getItem:key=>stored.get(key) ?? null,setItem:(key,value)=>stored.set(key,value)},
     window:{addEventListener:(event,callback)=>events[event]=callback,removeEventListener:()=>{}},
     location:{href:`https://www.youtube.com/watch?v=${current}&list=playlist`,pathname:'/watch',assign:url=>navigation.push(url)},
     history:{state:null,replaceState:(_state,_title,url)=>{context.location.href=url;}},
@@ -145,6 +147,30 @@ function player(current = a.video_id) {
   assert.equal((await controls.control({action:'previous'})).ok,false);
   assert.equal((await controls.control({action:'next'})).ok,true);
   await new Promise(resolve=>setTimeout(resolve,170));assert.ok(controls.navigation[0].includes(b.video_id));
+  const volumePlayer=player();volumePlayer.snapshot([a,b]);
+  await volumePlayer.control({action:'volume',value:35});
+  volumePlayer.context.location.href=`https://www.youtube.com/watch?v=${b.video_id}&list=playlist`;
+  volumePlayer.video.volume=.8;
+  volumePlayer.events['yt-navigate-finish']();
+  assert.equal(volumePlayer.video.volume,.35, 'new song keeps the tab volume');
+  volumePlayer.video.volume=.8;volumePlayer.events.volumechange();
+  assert.equal(volumePlayer.video.volume,.35, 'late YouTube reset does not replace the tab volume');
+  volumePlayer.events.pointerdown({target:{closest:()=>true}});
+  volumePlayer.video.volume=.5;volumePlayer.events.volumechange();
+  assert.equal(volumePlayer.video.volume,.5, 'a manual volume change still works during transition');
+  volumePlayer.advance(3000);
+  volumePlayer.video.volume=.8;volumePlayer.events.loadeddata({target:volumePlayer.video});
+  assert.equal(volumePlayer.video.volume,.5, 'a late media load restores the selected volume');
+  volumePlayer.video.volume=.8;
+  volumePlayer.inject();volumePlayer.snapshot([a,b]);
+  assert.equal(volumePlayer.video.volume,.5, 'volume survives content script reinjection');
+  const mutedPlayer=player();mutedPlayer.snapshot([a,b]);
+  await mutedPlayer.control({action:'volume',value:0});
+  mutedPlayer.context.location.href=`https://www.youtube.com/watch?v=${b.video_id}&list=playlist`;
+  mutedPlayer.video.volume=.8;mutedPlayer.video.muted=false;
+  mutedPlayer.inject();mutedPlayer.snapshot([a,b]);
+  assert.equal(mutedPlayer.video.muted,true, 'mute survives a new song and content script');
+  assert.equal(mutedPlayer.messages.at(-1).data.volume,0, 'the Activity receives the restored mute state');
   const manual=player('ZZZZZZZZZZZ');
   manual.context.location.href='https://www.youtube.com/watch?v=ZZZZZZZZZZZ';
   manual.snapshot([a,b]);manual.snapshot([a,b,c]);

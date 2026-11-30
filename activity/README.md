@@ -26,7 +26,7 @@ npm run build
 cd ..
 docker compose up -d --build
 sh scripts/start-activity.sh
-docker compose -f compose.activity.yaml logs tunnel
+bash scripts/copy-activity-url.sh
 ```
 
 Add `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET` to the root `.env`.
@@ -34,8 +34,9 @@ Never place secrets in Vite environment variables or this static directory.
 Configure an OAuth2 redirect URI (`https://127.0.0.1`, as recommended for an
 SDK-only Activity) in Developer Portal. The SDK handles the actual return.
 
-Set Activity URL Mapping prefix `/` to the tunnel's generated hostname and
-enable Activities. Launch from Discord App Launcher → 디스코제이 → 실행.
+Paste the hostname printed by the script into the Activity URL Mapping target
+for prefix `/`. On macOS the script also copies the hostname to the clipboard.
+Enable Activities. Launch from Discord App Launcher → 디스코제이 → 실행.
 Authorize the basic Discord profile permission. Only members with access to
 the configured channel can use the API. See [API contract](../docs/activity-api.md).
 

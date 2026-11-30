@@ -1,9 +1,10 @@
-import {useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import type {Discoj, View} from '../discoj.ts';
 import {Icon} from './icons.tsx';
 import {thumbnailUrl} from '../lib/thumbnail.ts';
 import {displayTitle, splitPlaylist} from '../lib/title.ts';
-import {offline} from '../lib/playback-status.ts';
+import {Pointer} from './Pointer.tsx';
+import {requesterOf} from '../lib/requester.ts';
 
 // Each title gets a stable sleeve color so the crate reads like a shelf of records.
 function sleeveHue(title: string) {
@@ -30,9 +31,27 @@ function Sleeve({title, url}: {title: string, url: string}) {
 
 export function Crate({view, app}: {view: View, app: Discoj}) {
   const [link, setLink] = useState('');
+  const form = useRef<HTMLFormElement>(null);
+  // The pinned mobile button stands in for the form only while the form is off screen, and
+  // steps aside while the transport row is on screen so it never covers play.
+  const [anchorInView, setAnchorInView] = useState(true);
+  useEffect(() => {
+    const targets = [form.current, document.querySelector('.player .transport')].filter(Boolean) as Element[];
+    if (!targets.length || !('IntersectionObserver' in window)) return;
+    const seen = new Map<Element, boolean>();
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) seen.set(entry.target, entry.isIntersecting);
+      setAnchorInView([...seen.values()].some(Boolean));
+    });
+    targets.forEach(target => observer.observe(target));
+    return () => observer.disconnect();
+  }, []);
+  const openRequest = () => {
+    form.current?.scrollIntoView({behavior: 'smooth', block: 'center'});
+    form.current?.querySelector('input')?.focus({preventScroll: true});
+  };
   const items = view.snapshot?.items ?? [];
   const current = view.current;
-  const unknown = offline(view.status);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -42,12 +61,12 @@ export function Crate({view, app}: {view: View, app: Discoj}) {
   return (
     <section className="card crate" aria-labelledby="crate-heading">
       <div className="card-head">
-        <h2 id="crate-heading"><Icon name="queue"/>레코드 상자 <span className="count">{items.length}곡</span></h2>
+        <h2 id="crate-heading"><Icon name="queue"/>레코드 상자</h2>
         <button className="text-button" disabled={!view.authenticated || view.busy} onClick={app.manualRefresh}><Icon name="refresh"/>새로고침</button>
       </div>
-      <form className="request" onSubmit={submit}>
+      <form className="request" ref={form} onSubmit={submit}>
         <Icon name="link"/>
-        <input type="url" value={link} onChange={event => setLink(event.target.value)}
+        <input id="request-link" type="url" value={link} onChange={event => setLink(event.target.value)}
           aria-label="신청할 유튜브 영상 링크" placeholder="유튜브 링크로 곡 신청"
           maxLength={2048} autoComplete="off" required disabled={!view.canEdit || view.adding}/>
         <button disabled={!view.canEdit || view.adding}><Icon name="plus"/>{view.adding ? '신청 중…' : '신청'}</button>
@@ -58,14 +77,14 @@ export function Crate({view, app}: {view: View, app: Discoj}) {
             const title = displayTitle(track.title);
             const {playlist, text} = splitPlaylist(title);
             const active = current?.url === track.url;
+            const by = requesterOf(track, view.crowd);
             return (
               <li key={track.number} className={active ? 'active' : undefined} data-state={active ? current?.state : undefined}>
                 <Sleeve key={track.url} title={title} url={track.url}/>
-                <button className="track-play" disabled={!view.canControl} onClick={() => app.control('select', track.number)} aria-label={title + ' 재생'}>{playlist && <span className="plist" aria-hidden="true">플리</span>}{text}</button>
-                {/* The mint row and spinning record already say "playing"; a badge only for states they can't show. */}
-                {active
-                  ? (unknown || current?.state !== 'playing') && <span className="now-badge" data-state={unknown ? 'unknown' : 'paused'}>{unknown ? '확인 필요' : '일시정지'}</span>
-                  : <span className="play-hint" aria-hidden="true">재생</span>}
+                <button className="track-play" disabled={!view.canControl} onClick={() => app.control('select', track.number)} aria-label={title + ' 재생'}><span className="track-text">{playlist && <span className="plist" aria-hidden="true">플리</span>}{text}</span>{by && <span className="by"><img src={by.avatar} alt="" loading="lazy" draggable={false}/>{by.name}</span>}</button>
+                {/* The label and the (still or spinning) record mark the current song; K.K. says its state. */}
+                {!active && <span className="play-hint" aria-hidden="true">재생</span>}
+                {active && <Pointer/>}
                 <button className="track-delete" disabled={!view.canEdit || view.deleting} onClick={() => app.askDelete(track)} aria-label={title + ' 삭제'} title="삭제"><Icon name="trash"/></button>
               </li>
             );
@@ -74,6 +93,7 @@ export function Crate({view, app}: {view: View, app: Discoj}) {
       ) : (
         <p className="empty">상자가 비어 있어요. 첫 신청곡을 넣어주세요!</p>
       )}
+      <button type="button" className="request-fab" hidden={anchorInView || !view.canEdit} onClick={openRequest}><Icon name="plus"/>곡 신청</button>
       {view.snapshot && <div className="crate-foot"><button className="text-button playlist-link" onClick={() => app.openYouTube(view.snapshot?.playlistUrl)}>유튜브 재생목록 열기 <Icon name="external"/></button></div>}
     </section>
   );
