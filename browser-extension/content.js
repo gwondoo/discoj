@@ -22,6 +22,44 @@
   let navigating = false, connected = false, snapshot = null, received = 0, panel = null, nativePanel = null;
   let disconnected = false, transition = false, pending = null;
   let repeatMode = 'all';
+  // sessionStorage follows this YouTube tab across full page loads without sharing
+  // its volume with other tabs or remembering it after the tab closes.
+  const volumeKey = 'discoj-tab-volume';
+  const storedVolume = sessionStorage.getItem(volumeKey);
+  const savedVolume = Number(storedVolume);
+  let preferredVolume = storedVolume !== null &&
+    Number.isInteger(savedVolume) && savedVolume >= 0 && savedVolume <= 100 ? savedVolume : null;
+  let volumeTrack = null, volumeElement = null, protectVolumeUntil = 0, lastVolumeGesture = -Infinity;
+  const volumeOf = video => Math.round(video.muted ? 0 : video.volume * 100);
+  function rememberVolume(value) {
+    preferredVolume = value;
+    sessionStorage.setItem(volumeKey, String(value));
+  }
+  function applyVolume(video) {
+    if (preferredVolume === null || !Number.isFinite(video.volume)) return;
+    if (Math.round(video.volume * 100) !== preferredVolume) video.volume = preferredVolume / 100;
+    if (video.muted !== (preferredVolume === 0)) video.muted = preferredVolume === 0;
+  }
+  function syncVolume(video) {
+    if (!connected || !ownsPage() || !Number.isFinite(video.volume)) return;
+    const id = currentId();
+    if (id !== volumeTrack || video !== volumeElement) {
+      volumeTrack = id;
+      volumeElement = video;
+      protectVolumeUntil = Date.now() + 2000;
+      if (preferredVolume === null) rememberVolume(volumeOf(video));
+      else applyVolume(video);
+      return;
+    }
+    // YouTube may reset the media element shortly after navigating. A direct
+    // volume gesture during that window still takes effect immediately.
+    if (Date.now() < protectVolumeUntil && Date.now() - lastVolumeGesture > 1000) {
+      applyVolume(video);
+      return;
+    }
+    const observed = volumeOf(video);
+    if (observed !== preferredVolume) rememberVolume(observed);
+  }
   const applyRepeat = () => {
     const video = document.querySelector('video.html5-main-video');
     if (video && connected && ownsPage()) video.loop = repeatMode === 'one';
@@ -111,6 +149,7 @@
     const video = document.querySelector('video.html5-main-video');
     const title = document.querySelector('ytd-watch-metadata h1 yt-formatted-string')?.textContent?.trim();
     const valid = !navigating && location.pathname === '/watch' && /^[\w-]{11}$/.test(id || '') && video && video.readyState >= 2 && title;
+    if (valid) syncVolume(video);
     applyRepeat();
     const data = valid ? {state: video.paused || video.ended ? 'paused' : 'playing', title: title.slice(0, 500), videoId: id, repeatMode, ...progress(video), volume: Math.round(video.muted ? 0 : video.volume * 100)} : {state: 'unavailable'};
     return data;
@@ -178,6 +217,7 @@
       if (!Number.isInteger(value)) return {ok: false, error: '음량은 0~100 사이로 입력해주세요.'};
       video.volume = Math.max(0, Math.min(100, value)) / 100;
       video.muted = video.volume === 0;
+      rememberVolume(volumeOf(video));
       message = `유튜브 음량을 ${Math.round(video.volume * 100)}%로 설정했어요.`;
     } else return {ok: false, error: '지원하지 않는 조작이에요.'};
     report();
@@ -218,8 +258,18 @@
   chrome.runtime.onMessage.addListener(onMessage);
   listen(document, 'yt-navigate-start', () => { navigating = true; pending = null; report(); });
   listen(document, 'yt-navigate-finish', () => { navigating = false; transition = false; if (snapshot) queue.update(snapshot, currentId()); render(); report(); });
-  for (const event of ['play', 'pause', 'volumechange', 'loadeddata', 'emptied', 'seeked', 'durationchange']) listen(document, event, () => {
+  listen(window, 'pointerdown', event => {
+    if (event.target.closest?.('.ytp-volume-area, .ytp-mute-button')) lastVolumeGesture = Date.now();
+  }, true);
+  listen(window, 'keydown', event => {
+    if (['ArrowUp', 'ArrowDown', 'm', 'M'].includes(event.key)) lastVolumeGesture = Date.now();
+  }, true);
+  for (const event of ['play', 'pause', 'volumechange', 'loadeddata', 'emptied', 'seeked', 'durationchange']) listen(document, event, update => {
     if (pending?.auto && !document.querySelector('video.html5-main-video')?.ended) { pending = null; saveCursor(); }
+    if (event === 'loadeddata' && connected && ownsPage() && update.target === document.querySelector('video.html5-main-video')) {
+      protectVolumeUntil = Date.now() + 2000;
+      applyVolume(update.target);
+    }
     report();
   }, true);
   // Capture the natural end before target/document listeners use YouTube's stale queue.
