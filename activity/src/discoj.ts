@@ -1,8 +1,9 @@
+import {defaultAvatar} from './lib/requester.ts';
 import {DiscordSDK} from '@discord/embedded-app-sdk';
 import {FreshRead} from './lib/fresh-read.ts';
 import {PlaybackConnection} from './lib/playback-connection.ts';
 import {PlaybackTransition, type PendingTrack} from './lib/playback-transition.ts';
-import {playbackScene} from './lib/playback-scene.ts';
+import {playbackStatus, sceneOf, type Status} from './lib/playback-status.ts';
 import type {Current, Scene, Snapshot, Track} from './lib/types.ts';
 import {displayTitle} from './lib/title.ts';
 
@@ -27,7 +28,7 @@ interface Participant { id: string; username: string; bot: boolean; avatar?: str
 function toFan(user: Participant): Fan {
   const avatar = user.avatar
     ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=64`
-    : `https://cdn.discordapp.com/embed/avatars/${Number((BigInt(user.id) >> 22n) % 6n)}.png`;
+    : defaultAvatar(user.id);
   return {id: user.id, name: user.nickname || user.global_name || user.username, avatar};
 }
 
@@ -38,6 +39,7 @@ export interface View {
   snapshot: Snapshot | null;
   current: Current | null;
   loading: PendingTrack | null;
+  status: Status;
   scene: Scene;
   canControl: boolean;
   canEdit: boolean;
@@ -106,10 +108,11 @@ export class Discoj {
     const current = this.snapshot?.current ?? null;
     const authenticated = Boolean(this.session);
     const pending = Boolean(this.transition?.pending);
+    const status = playbackStatus({authenticated, needsReconnect: this.needsReconnect, online: this.online, current, loading: this.loading, items: this.snapshot?.items});
     return {
       authenticated, online: this.online, needsReconnect: this.needsReconnect,
       snapshot: this.snapshot, current, loading: this.loading,
-      scene: playbackScene({online: this.online, current, loading: this.loading}),
+      status, scene: sceneOf(status),
       canControl: Boolean(authenticated && this.online && current && !this.busy && !pending),
       canEdit: Boolean(authenticated && this.online),
       busy: this.busy, adding: this.adding, deleting: this.deleting,
@@ -384,6 +387,7 @@ export class Discoj {
   previewNotice(text: string, error = false, temporary = false) { this.setNotice(text, error, temporary); }
   previewReaction(title: string) { this.react(reaction(addLines[0], title)); }
   previewCrowd(crowd: Fan[]) { this.crowd = crowd; this.emit(); }
+  previewReconnect() { this.needsReconnect = true; this.setNotice('인증을 완료하지 못했어요. 다시 연결해 주세요.', true); }
 
   // Seek to a position in seconds; resolves false when it was not applied.
   seek = async (seconds: number): Promise<boolean> => {

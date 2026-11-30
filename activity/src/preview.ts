@@ -20,20 +20,24 @@ export function showPreview(app: Discoj) {
   const mode = new URLSearchParams(location.search).get('preview');
   // Two real thumbnails, one missing video (grey placeholder) and the rest without an ID, to show every jacket state.
   const previewIds = ['dQw4w9WgXcQ', 'jNQXAC9IVRw', 'AAAAAAAAAAA'];
-  const items = titles.map((title, index) => ({number: index + 1, title, url: `https://www.youtube.com/watch?v=${previewIds[index] ?? 'preview' + index}`}));
+  const names = ['도', '민지', '하늘', 'Jun', '소라', '태오', '유나'];
+  // Requesters rotate through the crowd; every fourth song is from someone who isn't here (no name).
+  const items = titles.map((title, index) => ({number: index + 1, title, url: `https://www.youtube.com/watch?v=${previewIds[index] ?? 'preview' + index}`,
+    requestedBy: index % 4 === 3 ? {id: '9' + index} : {id: String(index % names.length), name: names[index % names.length]}}));
   const snapshot: Snapshot = {
     items, playlistUrl: 'https://www.youtube.com/playlist?list=preview',
     current: mode === 'waiting' ? null : {...items[1], state: mode === 'paused' ? 'paused' : 'playing', volume: 70, repeatMode: new URLSearchParams(location.search).has('one') ? 'one' : 'all', ...sampleProgress()},
   };
   app.preview(snapshot, mode === 'loading' ? items[4] : undefined);
   const params = new URLSearchParams(location.search);
-  const names = ['도', '민지', '하늘', 'Jun', '소라', '태오', '유나'];
   app.previewCrowd(names.slice(0, Number(params.get('crowd') ?? 5)).map((name, index) => ({id: String(index), name, avatar: null})));
   if (params.has('toast')) app.previewNotice('신청곡 받았어요! 레코드 상자에 넣었어요.', false, true);
   if (params.has('react')) app.previewReaction('IU 아이유 - Love wins all MV');
   // Reports arrive every 3 seconds, like the live stream, so dragging can be checked against updates.
   setInterval(() => app.previewReport(), 3000);
   if (params.has('error')) app.previewNotice('재생 탭이 응답하지 않아요. Mac mini를 확인해주세요.', true);
+  if (params.has('delete')) app.askDelete(items[1]);
+  if (params.has('reconnect')) app.previewReconnect();
 }
 
 function sampleProgress() {

@@ -1,25 +1,44 @@
 /* DiscoJ design tokens: the island NookPhone look (cream paper, brown ink, mint and yellow).
-   Components in styles.css use only these names; see DESIGN.md "디자인 시스템".
+   Components in styles.css use only these names; see DESIGN.md "디자인 시스템" and DESIGN-v2.md "3. 디자인 토큰".
+   v2 values: text meets WCAG AA on --surface and white icons keep 3:1 on --accent and --danger.
    Time-of-day scene colors (--sky-*, --sea*, --tint, --light-*, --glow, --scene) live on
    .booth[data-sky=…] in styles.css because they change with the hour. */
 :root {
   /* Surfaces */
-  --paper: #f1e7c8; --paper-dot: #e7dbb6;
-  --card: #fffaeb; --inset: #f5ebcf; --line: #eadcb6; --shadow: #e2d1a3;
-  --bubble: #fffbe8; --bubble-shadow: #ecdcb0;
+  --surface: #fbf6e4; --surface-sunk: #f1e8cc; --edge: #d8c79f; --shadow: #c9b78c;
   --track: #e4d6ae;
   --hover: #fff6dc; --hover-row: #fbf1d4;
-  --drop: #7a5a2a; --backdrop: #4a3b2466;
+  --drop: #7a5a2a;
   /* Ink */
-  --ink: #6b5739; --ink-soft: #8d7957; --muted: #b09e7c;
-  --on-accent: #fff; --on-yellow: #6a4f12;
+  --ink: #6b4f2e; --ink-soft: #806748; --muted: #b09e7c;
+  --on-accent: #fff; --on-attention: #6a4f12;
   --button: #fff;
   /* Accents */
-  --mint: #3fbfac; --mint-dark: #2b9b8a; --mint-soft: #d9f3eb;
-  --yellow: #f7cf5c; --yellow-dark: #d6a72c; --yellow-hover: #fbd96f;
-  --orange: #f0a33c;
-  --highlight: #e0702a; /* item names in K.K.'s lines, like NH dialogue */
-  --red: #e2705c; --red-dark: #bf5241; --red-soft: #fde4dc;
+  --accent: #2aa18d; --accent-dark: #1d7a6c; --accent-soft: #d9f3eb;
+  --attention: #f8d24a; --attention-dark: #d6a72c; --attention-hover: #fbd96f;
+  --danger: #c9533f; --danger-dark: #a8412f; --danger-soft: #fde4dc;
+
+  /* NH dialogue and choices (DESIGN-v2.md 3.2; reference R2–R4). Highlight colors are the
+     game's hues darkened to pass WCAG AA on --speech. One teal only: titles, the primary hint
+     and dark-accent text all use --accent-dark (DESIGN-v2.md 9). */
+  --speech: #fff9e3; --speech-ink: var(--ink); --next-mark: #ffb600;
+  --tag-kk: #f0a33c; --on-tag-kk: #4a3520;
+  --choice-bg: #fff0a1; --choice-mark: #ffce00;
+  --system-bg: #2e3d5c; --on-system: #fff; --system-hl: #8fd3ff;
+  --hl-title: var(--accent-dark); --hl-person: #c0392f;
+  --pointer-line: #6b5d4c;
+
+  /* NH app screen (DESIGN-v2.md 4.1/4.4/4.9, reference R1/R5): a flat pastel field with a quiet,
+     static pattern, cream-framed paper cards and a teal count pill. Mint is the NookPhone's own
+     UI color (chosen 2026-10-27, DESIGN-v2.md 8). The data URI holds the pattern ink (#addcc8);
+     change it with --app-bg. */
+  --app-bg: #bfe6d6; --on-app: var(--ink);
+  --app-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='%23addcc8'%3E%3Cpath d='M14 10v13.5a4 4 0 1 1-2-3.4V8l9-2v4z'/%3E%3Cpath d='M46 40c4-3 13-3 16 0 2 3-3 12-8 15-5-3-10-12-8-15z'/%3E%3Ccircle cx='56' cy='14' r='2.4'/%3E%3Ccircle cx='18' cy='54' r='2.4'/%3E%3C/g%3E%3C/svg%3E");
+  --frame: #fffce8; --frame-shadow: #94c9b3;
+  --count-bg: #1f7d6f; --on-count: #fff;
+  --hud-ink: #fffced; --hud-shade: #2a2a4a80;
+  --hint-bg: #f9f7dc;
+  --banner-tag: #3f7d31; --on-banner-tag: #fffbe5;
 
   /* Type: Jua for headings, labels and buttons; Gowun Dodum for running text. */
   --display: "Jua", "Gowun Dodum", -apple-system, "Apple SD Gothic Neo", sans-serif;
@@ -28,10 +47,9 @@
   --fs-lg: 17px; --fs-xl: 18px; --fs-2xl: 21px; --fs-3xl: 26px;
 
   /* Shape */
-  --r-sm: 12px; --r-md: 18px; --r-lg: 22px; --r-xl: 28px; --r-pill: 999px;
+  --r-sm: 10px; --r-md: 16px; --r-lg: 24px; --r-pill: 999px;
 
-  /* Patterns (data URIs can't read tokens: colors are --paper-dot and dark grass) */
-  --paper-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='%23e7dbb6'%3E%3Cpath d='M18 9c-7 2-10 9-7 16 7-2 10-9 7-16z'/%3E%3Ccircle cx='48' cy='44' r='2.6'/%3E%3Ccircle cx='48' cy='12' r='2.6'/%3E%3Ccircle cx='16' cy='48' r='2.6'/%3E%3C/g%3E%3Cpath d='M17 13l-5 11' stroke='%23f1e7c8' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
+  /* Pattern (data URIs can't read tokens: the color is dark grass) */
   --grass-tufts: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='22'%3E%3Cpath d='M5 15l2.5-5 2.5 5M22 7l2.5-5 2.5 5' fill='none' stroke='%233f8a2a' stroke-opacity='.4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
   /* Layout (overridden per layout in styles.css) */
