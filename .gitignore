@@ -22,3 +22,8 @@ data/
 
 # Deployment mirror for existing running Activity bind mounts
 /activity-test
+
+# Animal Crossing UI reference captures (Nintendo, internal only). Notes (.md) stay tracked.
+activity/reference/**/*
+!activity/reference/**/
+!activity/reference/**/*.md
