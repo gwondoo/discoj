@@ -6,8 +6,9 @@ Vite, React and TypeScript (`src/`); DJ K.K. and the stage react to the
 confirmed shared playback state on an island stage
 (see [assets/README.md](assets/README.md)). Planning and design rules, including the
 time-of-day ranges, are in [DESIGN.md](DESIGN.md).
-The look is an Animal Crossing-style island theme drawn entirely in CSS with
-bundled free fonts (Jua, Gowun Dodum); no game assets or external requests. Click a playlist title to play it on the selected
+The stage combines CSS scenery with internal image assets and bundled fonts
+(Jua, Gowun Dodum). Playlist thumbnails load through the Activity gateway.
+Click a playlist title to play it on the selected
 Mac mini YouTube tab, including when a manual video is currently playing.
 Paste a YouTube video URL to add it without interrupting the current music.
 Volume applies when the fader is released.
@@ -49,9 +50,9 @@ Preview mode exists only in the dev server and never calls the API.
 The static gateway proxies `/api/` to the separate authenticated port 18768.
 It never forwards the extension bridge or its private bearer token.
 
-The tunnel hostname is temporary and may change when recreated. Use a stable
-hostname before ongoing operation. Remove its Discord mapping before stopping
-or discarding the tunnel.
+The tunnel hostname is temporary and may change when Docker restarts it. Run
+`bash scripts/copy-activity-url.sh` again and update the Discord mapping if the
+hostname changes. Remove its mapping when retiring the tunnel.
 
 Only for intentional shutdown (interrupts Activity and discards the temporary address):
 
@@ -63,9 +64,7 @@ docker compose -f compose.activity.yaml down
 
 ```sh
 .venv/bin/python -m unittest discover -s tests
-node tests/extension.test.cjs
-node tests/extension-background.test.cjs
-node tests/extension-popup.test.cjs
+node --test tests/activity-*.test.mjs tests/extension*.test.cjs
 ```
 
 The Activity tests exercise code exchange and identity lookup over HTTP using
@@ -93,8 +92,8 @@ platform query is absent (for standalone previews).
 - Chat alongside Activity: the stage shrinks with the available height; routine
   dialogue is hidden so track controls and volume stay visible.
 - Short popup: stage left, track and controls right, crate below.
-- Mini: compact stage, current title, previous/play-pause/next and volume. The
-  crate and topbar are hidden; errors and reauthentication remain accessible.
+- Mini: view-only stage, current title, and volume readout. Restore the window
+  to use playback controls or reconnect.
 
 Verified preview sizes: 1280×800, 1000×600, 1000×480, 760×430, 600×360,
 500×500, 320×180 and 320×160. Mobile 390×844 retains the previous positions.
