@@ -25,6 +25,7 @@
   // sessionStorage follows this YouTube tab across full page loads without sharing
   // its volume with other tabs or remembering it after the tab closes.
   const volumeKey = 'discoj-tab-volume';
+  const startAtZeroKey = 'discoj-next-from-start';
   const storedVolume = sessionStorage.getItem(volumeKey);
   const savedVolume = Number(storedVolume);
   let preferredVolume = storedVolume !== null &&
@@ -77,11 +78,15 @@
     panel?.remove(); panel = null;
     if (nativePanel) { nativePanel.style.removeProperty('display'); nativePanel = null; }
   }
-  function navigate(item) {
+  function navigate(item, fromStart = false) {
     if (!item || transition || disconnected || Date.now() - received > 30000) return;
     transition = true;
     const url = new URL('https://www.youtube.com/watch');
     url.searchParams.set('v', item.video_id); url.searchParams.set('list', snapshot.playlistId);
+    if (fromStart) {
+      url.searchParams.set('t', '0s');
+      sessionStorage.setItem(startAtZeroKey, `${item.video_id}:${Date.now()}`);
+    } else sessionStorage.removeItem(startAtZeroKey);
     location.assign(url.href);
   }
   function saveCursor() {
@@ -93,7 +98,10 @@
     if (pending.auto && !video?.ended) { pending = null; saveCursor(); return; }
     const item = pending.id ? queue.items.find(item => item.video_id === pending.id) :
       pending.direction === 'next' ? queue.next() : queue.previous();
-    if (item) { pending = null; saveCursor(); navigate(item); }
+    if (item) {
+      const fromStart = pending.direction === 'next';
+      pending = null; saveCursor(); navigate(item, fromStart);
+    }
     else if (!pending.auto) { pending = null; saveCursor(); }
   }
   function step(direction, auto = false, id = null) {
@@ -144,12 +152,30 @@
     live: Boolean(document.querySelector('.html5-video-player.ytp-live:not(.ytp-live-ended)')),
   });
   const progress = video => globalThis.DiscoJProgress.read(video, progressFlags());
+  function startNextFromZero(video, id) {
+    const request = sessionStorage.getItem(startAtZeroKey);
+    if (!request) return;
+    const [target, requestedAt] = request.split(':');
+    if (id !== target || Date.now() - Number(requestedAt) > 60000) {
+      sessionStorage.removeItem(startAtZeroKey);
+      return;
+    }
+    const flags = progressFlags();
+    if (flags.ad || video.paused || video.seeking) return;
+    if (!flags.live && !globalThis.DiscoJProgress.seekable(video, 0, flags)) return;
+    sessionStorage.removeItem(startAtZeroKey);
+    // YouTube may still resume an unfinished video when the URL asks for 0s.
+    if (!flags.live && video.currentTime > 1) video.currentTime = 0;
+  }
   function readPlayback() {
     const id = currentId();
     const video = document.querySelector('video.html5-main-video');
     const title = document.querySelector('ytd-watch-metadata h1 yt-formatted-string')?.textContent?.trim();
     const valid = !navigating && location.pathname === '/watch' && /^[\w-]{11}$/.test(id || '') && video && video.readyState >= 2 && title;
-    if (valid) syncVolume(video);
+    if (valid) {
+      if (connected && ownsPage() && !transition) startNextFromZero(video, id);
+      syncVolume(video);
+    }
     applyRepeat();
     const data = valid ? {state: video.paused || video.ended ? 'paused' : 'playing', title: title.slice(0, 500), videoId: id, repeatMode, ...progress(video), volume: Math.round(video.muted ? 0 : video.volume * 100)} : {state: 'unavailable'};
     return data;
@@ -208,7 +234,7 @@
       if (!item) return {ok: false, error: command.action === 'next' ? '다음 곡이 없어요.' : '이전 곡이 없어요.'};
       pending = null; saveCursor();
       // Acknowledge the navigation request before this document is unloaded.
-      setTimeout(() => { if (ownsPage()) navigate(item); }, 150);
+      setTimeout(() => { if (ownsPage()) navigate(item, command.action === 'next'); }, 150);
       return {ok: true, message: command.action === 'select' ? '선택한 곡 재생을 요청했어요.' :
         command.action === 'next' ? '다음 곡 재생을 요청했어요.' : '이전 곡 재생을 요청했어요.'};
     } else if (['volume', 'volume_up', 'volume_down'].includes(command.action)) {
@@ -264,7 +290,7 @@
   listen(window, 'keydown', event => {
     if (['ArrowUp', 'ArrowDown', 'm', 'M'].includes(event.key)) lastVolumeGesture = Date.now();
   }, true);
-  for (const event of ['play', 'pause', 'volumechange', 'loadeddata', 'emptied', 'seeked', 'durationchange']) listen(document, event, update => {
+  for (const event of ['play', 'playing', 'pause', 'volumechange', 'loadeddata', 'emptied', 'seeked', 'durationchange']) listen(document, event, update => {
     if (pending?.auto && !document.querySelector('video.html5-main-video')?.ended) { pending = null; saveCursor(); }
     if (event === 'loadeddata' && connected && ownsPage() && update.target === document.querySelector('video.html5-main-video')) {
       protectVolumeUntil = Date.now() + 2000;

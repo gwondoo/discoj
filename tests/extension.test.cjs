@@ -6,17 +6,17 @@ const item = (video_id, number) => ({video_id, number, title:'Track ' + number})
 const a = item('12345678901',1), b = item('abcdefghijk',2), c = item('ABCDEFGHIJK',3);
 function player(current = a.video_id) {
   const events = {}, navigation = [], messages = [];
-  let receive, now = 100000, saved = null;
+  let receive, now = 100000, saved = null, ad = false;
   const stored = new Map();
   const video = {readyState:4, paused:false, ended:false, volume:1, muted:false};
   Object.defineProperty(video, 'currentTime', {configurable:true, get: () => 1234, set: () => {throw Error('Unexpected seek');}});
   video.play = video.pause = video.load = () => {throw Error('Unexpected playback interruption');};
   const context = {URL, Set, setTimeout, Date:{now:()=>now},
-    sessionStorage:{getItem:key=>stored.get(key) ?? null,setItem:(key,value)=>stored.set(key,value)},
+    sessionStorage:{getItem:key=>stored.get(key) ?? null,setItem:(key,value)=>stored.set(key,value),removeItem:key=>stored.delete(key)},
     window:{addEventListener:(event,callback)=>events[event]=callback,removeEventListener:()=>{}},
     location:{href:`https://www.youtube.com/watch?v=${current}&list=playlist`,pathname:'/watch',assign:url=>navigation.push(url)},
     history:{state:null,replaceState:(_state,_title,url)=>{context.location.href=url;}},
-    document:{documentElement:{dataset:{}},querySelectorAll:()=>[],querySelector:selector=>selector.startsWith('video')?video:selector.startsWith('ytd-watch')?{textContent:'현재 영상 제목'}:null,
+    document:{documentElement:{dataset:{}},querySelectorAll:()=>[],querySelector:selector=>selector.startsWith('video')?video:selector.startsWith('ytd-watch')?{textContent:'현재 영상 제목'}:selector.endsWith('.ad-showing')&&ad?{}:null,
       addEventListener:(event,callback)=>events[event]=callback,removeEventListener:()=>{}},
     chrome:{runtime:{sendMessage:async message=>{messages.push(message); if(message.type==='saveCursor')saved=message.cursor; return {ok:true};},
       onMessage:{addListener:callback=>receive=callback,removeListener:()=>{}}}},
@@ -25,7 +25,7 @@ function player(current = a.video_id) {
   const inject=()=>{vm.runInContext(source('queue.js'),context);vm.runInContext(source('progress.js'),context);vm.runInContext(source('content.js'),context);};
   inject();
   return {video,events,navigation,messages,context,inject,
-    advance:n=>now+=n, saved:()=>saved,
+    advance:n=>now+=n, saved:()=>saved, showAd:value=>{ad=value;},
     snapshot:(items,options={})=>receive({type:'queueSnapshot',data:{playlistId:'playlist',revision:JSON.stringify(items),items,repeatMode:options.repeatMode || 'all'},requestedAt:options.requestedAt??now,cursor:options.cursor}),
     end:()=>{video.ended=true;events.ended({target:video,stopImmediatePropagation:()=>{}});},
     control:command=>new Promise(resolve=>receive({type:'control',command:{videoId:current,expiresAt:200000,...command}},null,resolve)),
@@ -71,6 +71,7 @@ function player(current = a.video_id) {
   assert.ok(normal.messages.some(m=>m.type==='syncNow'));
   normal.advance(1);normal.snapshot([a,c]);
   assert.ok(normal.navigation[0].includes(c.video_id));
+  assert.equal(new URL(normal.navigation[0]).searchParams.get('t'),'0s');
   normal.snapshot([a,c]);assert.equal(normal.navigation.length,1);
 
   const late=player();late.snapshot([a]);late.end();late.advance(5000);late.snapshot([]);
@@ -147,6 +148,18 @@ function player(current = a.video_id) {
   assert.equal((await controls.control({action:'previous'})).ok,false);
   assert.equal((await controls.control({action:'next'})).ok,true);
   await new Promise(resolve=>setTimeout(resolve,170));assert.ok(controls.navigation[0].includes(b.video_id));
+  assert.equal(new URL(controls.navigation[0]).searchParams.get('t'),'0s');
+  controls.context.location.href=controls.navigation[0];
+  Object.defineProperty(controls.video,'currentTime',{writable:true,value:1234});
+  controls.video.duration=2000;
+  controls.video.seekable={length:1,start:()=>0,end:()=>2000};
+  controls.showAd(true);
+  controls.inject();controls.snapshot([a,b]);
+  assert.equal(controls.video.currentTime,1234,'do not seek within the ad');
+  controls.showAd(false);controls.events.playing({target:controls.video});
+  assert.equal(controls.video.currentTime,0,'reopen a partially watched next song at the beginning');
+  controls.video.currentTime=45;controls.events.seeked({target:controls.video});
+  assert.equal(controls.video.currentTime,45,'the reset is one-time');
   const volumePlayer=player();volumePlayer.snapshot([a,b]);
   await volumePlayer.control({action:'volume',value:35});
   volumePlayer.context.location.href=`https://www.youtube.com/watch?v=${b.video_id}&list=playlist`;
@@ -183,6 +196,7 @@ function player(current = a.video_id) {
   const selectedUrl=new URL(manual.navigation[0]);
   assert.equal(selectedUrl.searchParams.get('v'),b.video_id);
   assert.equal(selectedUrl.searchParams.get('list'),'playlist');
+  assert.equal(selectedUrl.searchParams.get('t'),null,'direct selection keeps its existing behavior');
   // The new document will use playlist sequencing and repeat, while additions alone never navigate.
   const picked=player(b.video_id);picked.snapshot([a,b,c]);picked.end();picked.advance(1);picked.snapshot([a,b,c]);
   assert.ok(picked.navigation[0].includes(c.video_id));
