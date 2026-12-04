@@ -75,13 +75,15 @@ class YouTube:
                     if reasons & {'quotaExceeded', 'dailyLimitExceeded'}:
                         self.quota.block()
                         raise PlaylistError(self.quota.message())
+                    if 'manualSortRequired' in reasons:
+                        raise PlaylistError('유튜브 재생목록의 정렬을 수동으로 바꾼 뒤 다시 시도해주세요.')
                     if response.status == 404:
                         raise PlaylistError('영상 또는 재생목록 항목을 찾을 수 없어요. /목록을 다시 확인해주세요.')
                     if response.status == 403:
                         raise PlaylistError('유튜브 접근 권한이 없어요. 재생목록 소유 계정의 인증을 확인해주세요.')
                     raise PlaylistError('유튜브 요청에 실패했어요. /목록 확인 후 다시 시도해주세요.')
             except (aiohttp.ClientError, asyncio.TimeoutError):
-                raise PlaylistError('유튜브 연결이 끊겼어요. 추가·삭제 결과는 /목록에서 확인해주세요.') from None
+                raise PlaylistError('유튜브 연결이 끊겼어요. 변경 결과는 /목록에서 확인해주세요.') from None
 
     async def items(self):
         result, page = [], None
@@ -94,7 +96,8 @@ class YouTube:
             for item in data.get('items', []):
                 snippet = item.get('snippet', {})
                 result.append({'id': item['id'], 'title': snippet.get('title', '알 수 없는 영상'),
-                               'video_id': snippet.get('resourceId', {}).get('videoId', '')})
+                               'video_id': snippet.get('resourceId', {}).get('videoId', ''),
+                               'position': snippet.get('position', len(result))})
             page = data.get('nextPageToken')
             if not page:
                 return result
@@ -109,3 +112,8 @@ class YouTube:
 
     async def remove(self, item_id):
         await self.request('DELETE', 'playlistItems', {'id': item_id})
+
+    async def move(self, item_id, video_id, position):
+        await self.request('PUT', 'playlistItems', {'part': 'snippet'},
+            {'id': item_id, 'snippet': {'playlistId': self.playlist_id, 'position': position,
+                                      'resourceId': {'kind': 'youtube#video', 'videoId': video_id}}})

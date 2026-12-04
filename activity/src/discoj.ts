@@ -46,6 +46,7 @@ export interface View {
   busy: boolean;
   adding: boolean;
   deleting: boolean;
+  moving: boolean;
   volume: number;
   connection: string;
   connected: boolean;
@@ -67,6 +68,7 @@ export class Discoj {
   private busy = false;
   private adding = false;
   private deleting = false;
+  private moving = false;
   private needsReconnect = false;
   private starting = false;
   private loading: PendingTrack | null = null;
@@ -116,7 +118,7 @@ export class Discoj {
       status, scene: sceneOf(status),
       canControl: Boolean(authenticated && this.online && current && !this.busy && !pending),
       canEdit: Boolean(authenticated && this.online),
-      busy: this.busy, adding: this.adding, deleting: this.deleting,
+      busy: this.busy, adding: this.adding, deleting: this.deleting, moving: this.moving,
       volume: this.volumeDraft ?? current?.volume ?? 100,
       connection: !authenticated ? '인증 필요' : !this.online ? '연결 확인 필요' : pending ? '곡 전환 중…' : this.busy ? '조작 중…' : current ? '연결됨' : '재생 탭 확인 필요',
       connected: Boolean(authenticated && this.online && (current || pending)),
@@ -143,7 +145,7 @@ export class Discoj {
     const response = await fetch('/api/' + path, {
       method: body ? 'POST' : 'GET', cache: 'no-store',
       headers: {...(body ? {'Content-Type': 'application/json'} : {}), ...(authenticated ? {Authorization: 'Bearer ' + session} : {})},
-      ...(body ? {body: JSON.stringify(body)} : {}), signal: AbortSignal.timeout(path === 'control' ? 45000 : 20000),
+      ...(body ? {body: JSON.stringify(body)} : {}), signal: AbortSignal.timeout(path === 'control' || path === 'move' ? 45000 : 20000),
     });
     if ([401, 403].includes(response.status) && authenticated && session && session === this.session) this.invalidateConnection();
     let data;
@@ -323,6 +325,20 @@ export class Discoj {
   };
 
   manualRefresh = () => this.refresh(true);
+
+  move = async (number: number, targetNumber: number) => {
+    if (this.moving || this.adding || this.deleting || !this.session || !this.online || number === targetNumber) return;
+    this.moving = true; this.setNotice('');
+    try {
+      const result = await this.api<ControlResult>('move', {number, targetNumber, requestId: crypto.randomUUID()});
+      await this.refresh(false, true);
+      this.setNotice(result.message, !result.ok, result.ok);
+    } catch (error) {
+      this.setNotice((error as Error).name === 'TimeoutError'
+        ? '순서 변경 결과를 확인하지 못했어요. 현재 목록을 확인해주세요.'
+        : (error as Error).message, true);
+    } finally { this.moving = false; this.emit(); }
+  };
 
   askDelete = (track: Track) => {
     if (this.deleting) return;

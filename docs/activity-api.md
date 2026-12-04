@@ -12,6 +12,7 @@ Extension routes on port 18766 are never forwarded.
 | `POST /api/control` `{action, value?, requestId}` | Same session | `{ok, message}` |
 | `POST /api/add` `{link, requestId}` | Same session | `{ok, message, number?}` |
 | `POST /api/delete` `{number, requestId}` | Same session | `{ok, message}` |
+| `POST /api/move` `{number, targetNumber, requestId}` | Same session | `{ok, message}` |
 
 `current` is null when the tab reports unavailable or its last report is older
 than 45 seconds. Otherwise it includes `title`, canonical YouTube `url`, `state`
@@ -65,6 +66,15 @@ dialog is open cannot retarget it to another song. Everyone with channel access
 can delete, matching `/삭제`. The existing playlist delete path enforces quota,
 removes the item from the shared memory queue, and preserves current playback.
 Duplicate request IDs return the original result without repeating the write.
+
+`POST /api/move` requires two positive stable track numbers. It moves the
+source item to the position currently occupied by the target, shifting the
+intervening items. Missing tracks or a previous move that YouTube has yet to
+reflect return `{ok:false,message}`. Identical source and target numbers
+succeed without a write if the item exists. The playlist must use manual
+sorting in YouTube. The server serializes the move with adds and deletes,
+updates the shared queue after the YouTube write succeeds, and leaves
+current playback running.
 
 ### GET /api/playback-events
 

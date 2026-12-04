@@ -36,6 +36,7 @@ class Playlist:
         self.queue_items = None
         self.recent_deletions = {}
         self.recent_additions = {}  # YouTube list reads can lag behind successful writes.
+        self.pending_order = None
 
     async def _read(self):
         now = time.monotonic()
@@ -45,6 +46,18 @@ class Playlist:
         ids = {item['id'] for item in items}
         items.extend(entry[2] for entry in self.recent_additions.values() if entry[0] not in ids)
         items = self.numbers.assign(self.youtube.playlist_id, items)
+        if self.pending_order:
+            previous, expected, until = self.pending_order
+            common = {item['id'] for item in items} & set(previous)
+            actual = [item['id'] for item in items if item['id'] in common]
+            prior = [item_id for item_id in previous if item_id in common]
+            wanted = [item_id for item_id in expected if item_id in common]
+            if now < until and actual == prior and prior != wanted:
+                by_id = {item['id']: item for item in items}
+                reordered = iter(by_id[item_id] for item_id in wanted)
+                items = [next(reordered) if item['id'] in common else item for item in items]
+            else:
+                self.pending_order = None
         self.cached_items, self.cache_time, self.queue_items = items, now, items
         return items
 
@@ -52,7 +65,7 @@ class Playlist:
         async with self.lock:
             if self.queue_items is None:
                 await self._read()
-            return [dict(item) for item in self.queue_items]
+            return [{key: value for key, value in item.items() if key != 'position'} for item in self.queue_items]
 
     async def add(self, link, user_id):
         vid = video_id(link)
@@ -92,6 +105,25 @@ class Playlist:
 
     async def find(self, number):
         return next((item for item in await self.list() if item['number'] == number), None)
+
+    async def move(self, number, target_number):
+        async with self.lock:
+            items = await self._read()
+            positions = {item['number']: index for index, item in enumerate(items)}
+            source, target = positions.get(number), positions.get(target_number)
+            if source is None or target is None:
+                raise PlaylistError('재생목록이 바뀌었어요. 옮길 위치를 다시 선택해주세요.')
+            if source == target:
+                return
+            item, destination = items[source], items[target]
+            if self.pending_order or 'position' not in item or 'position' not in destination:
+                raise PlaylistError('유튜브에 직전 변경을 반영 중이에요. 잠시 후 다시 시도해주세요.')
+            await self.youtube.move(item['id'], item['video_id'], destination['position'])
+            reordered = list(items)
+            reordered.insert(target, reordered.pop(source))
+            self.pending_order = ([item['id'] for item in items],
+                                  [item['id'] for item in reordered], time.monotonic() + 60)
+            self.cached_items = self.queue_items = reordered
 
     async def delete(self, number):
         async with self.lock:

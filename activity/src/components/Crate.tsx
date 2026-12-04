@@ -31,6 +31,7 @@ function Sleeve({title, url}: {title: string, url: string}) {
 
 export function Crate({view, app}: {view: View, app: Discoj}) {
   const [link, setLink] = useState('');
+  const [reordering, setReordering] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   // The pinned mobile button stands in for the form only while the form is off screen, and
   // steps aside while the transport row is on screen so it never covers play.
@@ -52,6 +53,7 @@ export function Crate({view, app}: {view: View, app: Discoj}) {
   };
   const items = view.snapshot?.items ?? [];
   const current = view.current;
+  const canMove = view.canEdit && !view.adding && !view.deleting && items.length > 1;
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -62,17 +64,21 @@ export function Crate({view, app}: {view: View, app: Discoj}) {
     <section className="card crate" aria-labelledby="crate-heading">
       <div className="card-head">
         <h2 id="crate-heading"><Icon name="queue"/>레코드 상자</h2>
-        <button className="text-button" disabled={!view.authenticated || view.busy} onClick={app.manualRefresh}><Icon name="refresh"/>새로고침</button>
+        <div className="crate-actions">
+          <button className="text-button" aria-pressed={reordering} disabled={view.moving || (!reordering && !canMove)}
+            onClick={() => setReordering(!reordering)}>{view.moving ? '이동 중…' : reordering ? '완료' : '순서 변경'}</button>
+          <button className="text-button" disabled={!view.authenticated || view.busy} onClick={app.manualRefresh}><Icon name="refresh"/>새로고침</button>
+        </div>
       </div>
       <form className="request" ref={form} onSubmit={submit}>
         <Icon name="link"/>
         <input id="request-link" type="url" value={link} onChange={event => setLink(event.target.value)}
           aria-label="신청할 유튜브 영상 링크" placeholder="유튜브 링크로 곡 신청"
-          maxLength={2048} autoComplete="off" required disabled={!view.canEdit || view.adding}/>
-        <button disabled={!view.canEdit || view.adding}><Icon name="plus"/>{view.adding ? '신청 중…' : '신청'}</button>
+          maxLength={2048} autoComplete="off" required disabled={!view.canEdit || view.adding || view.moving}/>
+        <button disabled={!view.canEdit || view.adding || view.moving}><Icon name="plus"/>{view.adding ? '신청 중…' : '신청'}</button>
       </form>
       {items.length > 0 ? (
-        <ol className="tracks">
+        <ol className="tracks" aria-busy={view.moving}>
           {items.map(track => {
             const title = displayTitle(track.title);
             const {playlist, text} = splitPlaylist(title);
@@ -83,9 +89,15 @@ export function Crate({view, app}: {view: View, app: Discoj}) {
                 <Sleeve key={track.url} title={title} url={track.url}/>
                 <button className="track-play" disabled={!view.canControl} onClick={() => app.control('select', track.number)} aria-label={title + ' 재생'}><span className="track-text">{playlist && <span className="plist" aria-hidden="true">플리</span>}{text}</span>{by && <span className="by"><img src={by.avatar} alt="" loading="lazy" draggable={false}/>{by.name}</span>}</button>
                 {/* The label and the (still or spinning) record mark the current song; K.K. says its state. */}
-                {!active && <span className="play-hint" aria-hidden="true">재생</span>}
-                {active && <Pointer/>}
-                <button className="track-delete" disabled={!view.canEdit || view.deleting} onClick={() => app.askDelete(track)} aria-label={title + ' 삭제'} title="삭제"><Icon name="trash"/></button>
+                {!reordering && !active && <span className="play-hint" aria-hidden="true">재생</span>}
+                {!reordering && active && <Pointer/>}
+                {reordering
+                  ? <select className="track-position" aria-label={title + ' 재생 순서'} value={track.number}
+                      disabled={!canMove || view.moving}
+                      onChange={event => void app.move(track.number, Number(event.currentTarget.value))}>
+                      {items.map((target, index) => <option key={target.number} value={target.number}>{index + 1}번째</option>)}
+                    </select>
+                  : <button className="track-delete" disabled={!view.canEdit || view.deleting} onClick={() => app.askDelete(track)} aria-label={title + ' 삭제'} title="삭제"><Icon name="trash"/></button>}
               </li>
             );
           })}

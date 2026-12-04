@@ -188,6 +188,15 @@ class Activity:
             raise web.HTTPBadRequest(text='삭제할 곡을 확인해주세요.')
         return await self.execute(session, 'delete', number, command_id)
 
+    async def move(self, request):
+        session = await self.authenticate(request)
+        body = await self.body(request)
+        number, target, command_id = body.get('number'), body.get('targetNumber'), body.get('requestId')
+        if (type(number) is not int or number < 1 or type(target) is not int or target < 1
+                or not isinstance(command_id, str) or not 8 <= len(command_id) <= 100):
+            raise web.HTTPBadRequest(text='옮길 곡과 위치를 확인해주세요.')
+        return await self.execute(session, 'move', (number, target), command_id)
+
     async def execute(self, session, action, value, command_id):
         commands = session['commands']
         if command_id in commands:
@@ -211,6 +220,9 @@ class Activity:
             elif action == 'delete':
                 await self.playback.playlist.delete(value)
                 payload = {'ok': True, 'message': '재생목록에서 삭제했어요.'}
+            elif action == 'move':
+                await self.playback.playlist.move(*value)
+                payload = {'ok': True, 'message': '재생목록 순서를 바꿨어요.'}
             else:
                 result = await self.playback.control(action, value)
                 payload = {'ok': True, 'message': result['message']}
@@ -239,4 +251,5 @@ class Activity:
         app.router.add_post('/api/control', self.control)
         app.router.add_post('/api/add', self.add)
         app.router.add_post('/api/delete', self.delete)
+        app.router.add_post('/api/move', self.move)
         return app

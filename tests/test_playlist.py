@@ -64,6 +64,16 @@ class PlaylistTests(unittest.IsolatedAsyncioTestCase):
         if request.method == 'DELETE':
             self.items = [x for x in self.items if x['id'] != request.query['id']]
             return web.Response(status=204)
+        if request.method == 'PUT':
+            body = await request.json()
+            self.assertEqual(request.query['part'], 'snippet')
+            index = next(i for i, item in enumerate(self.items) if item['id'] == body['id'])
+            item = self.items.pop(index)
+            self.assertEqual(body['snippet']['playlistId'], 'playlist')
+            self.assertEqual(body['snippet']['resourceId'],
+                             {**item['snippet']['resourceId'], 'kind': 'youtube#video'})
+            self.items.insert(body['snippet']['position'], item)
+            return web.json_response(item)
         return web.Response(status=501)
 
     async def test_add_duplicate_delete_and_permissions(self):
@@ -275,6 +285,25 @@ class PlaylistTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(PlaylistError):
             await self.playlist.add('https://youtu.be/abcdefghijk', 7)
         self.assertEqual(self.calls.count('POST'), 1)
+
+    async def test_move_preserves_numbers_and_publishes_order_while_youtube_read_lags(self):
+        self.items = [{'id':str(i), 'snippet':{'title':str(i), 'resourceId':{'videoId':f'{i:011d}'}}}
+                      for i in range(3)]
+        original = list(self.items)
+        before = await self.playlist.list()
+        first, second, third = [item['number'] for item in before]
+        await self.playlist.move(first, third)
+        self.assertEqual([item['id'] for item in self.items], ['1', '2', '0'])
+        self.assertEqual([item['number'] for item in await self.playlist.browser_queue()], [second, third, first])
+        moved = self.items
+        self.items = original
+        self.assertEqual([item['number'] for item in await self.playlist.list()], [second, third, first])
+        with self.assertRaises(PlaylistError):
+            await self.playlist.move(first, second)
+        self.assertEqual(self.calls.count('PUT'), 1)
+        self.items = moved
+        await self.playlist.move(first, second)
+        self.assertEqual([item['id'] for item in self.items], ['0', '1', '2'])
 
     async def test_invalid_links(self):
         for link in ('https://evil.test/watch?v=12345678901', 'https://youtube.com/playlist?list=x', 'file:///12345678901'):

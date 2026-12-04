@@ -262,6 +262,24 @@ class ActivityTests(unittest.IsolatedAsyncioTestCase):
             self.assertIn('없는 곡', data['message'])
         self.assertIsNone(self.playback.pending)
 
+    async def test_move_requires_auth_and_replays_without_changing_playback(self):
+        self.playlist.move = AsyncMock()
+        self.playback.control = AsyncMock()
+        before = dict(self.playback.current())
+        url = self.server.make_url('/api/move')
+        body = {'number': 15, 'targetNumber': 16, 'requestId': 'move-request-1'}
+        async with self.http.post(url, json=body) as response:
+            self.assertEqual(response.status, 401)
+        headers = await self.login()
+        for _ in range(2):
+            async with self.http.post(url, headers=headers, json=body) as response:
+                self.assertTrue((await response.json())['ok'])
+        async with self.http.post(url, headers=headers, json=dict(body, targetNumber=True)) as response:
+            self.assertEqual(response.status, 400)
+        self.playlist.move.assert_awaited_once_with(15, 16)
+        self.playback.control.assert_not_called()
+        self.assertEqual(self.playback.current(), before)
+
     async def test_delete_is_private_idempotent_and_preserves_current_playback(self):
         self.playlist.delete = AsyncMock()
         self.playback.control = AsyncMock()
