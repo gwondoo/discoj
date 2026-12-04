@@ -18,6 +18,7 @@ const paths = {
   queue: 'M4 6h12M4 11h12M4 16h7M19 4v11.5M19 15.5a2.5 2.5 0 1 1-2.5-2.5H19',
   plus: 'M12 5v14M5 12h14',
   more: 'M5 12h.01M12 12h.01M19 12h.01',
+  grip: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
   headphones: 'M4 15v-3a8 8 0 0 1 16 0v3M4 15h3v5H5a1 1 0 0 1-1-1ZM20 15h-3v5h2a1 1 0 0 0 1-1Z',
 } as const;
 

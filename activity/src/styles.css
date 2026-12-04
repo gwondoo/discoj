@@ -333,15 +333,18 @@ h1, h2, h3, p { margin: 0; }
 .tracks li.active .plist { background: var(--accent-soft); }
 .now h3 .plist { background: var(--button); }
 .now h3 .plist { font-size: var(--fs-xs); vertical-align: .3em; }
-.play-hint { font-family: var(--display); font-size: var(--fs-xs); color: var(--accent-dark); white-space: nowrap; opacity: 0; pointer-events: none; }
-.tracks li:hover .play-hint, .tracks li:focus-within .play-hint { opacity: 1; }
 .track-delete { --icon: 18px; position: relative; display: grid; place-items: center; flex: 0 0 auto; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); opacity: .6; }
 .tracks li:hover .track-delete, .tracks li:focus-within .track-delete { opacity: 1; }
 .track-delete:hover:enabled { background: var(--danger-soft); color: var(--danger-dark); }
-.crate-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 6px; }
-.crate-actions .text-button:first-child { margin: 0; padding-inline: 6px; }
-.track-position { flex: none; min-height: 44px; padding: 0 8px; border: 1px solid var(--edge); border-radius: var(--r-sm); background: var(--button); color: var(--ink); font: inherit; }
-.track-position:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.track-grip { --icon: 19px; flex: none; display: grid; place-items: center; width: 32px; height: 44px; padding: 0; border: 0; border-radius: var(--r-sm); background: none; color: var(--ink-soft); cursor: grab; touch-action: none; }
+.track-grip[aria-disabled=true] { opacity: .4; cursor: default; }
+.track-grip:active { cursor: grabbing; }
+.track-grip svg { stroke-width: 3.5; }
+.tracks li[data-dragging] { opacity: .55; }
+.tracks li[data-drop]::after { content: ""; position: absolute; inset-inline: 6px; height: 3px; border-radius: var(--r-pill); background: var(--accent-dark); pointer-events: none; }
+.tracks li[data-drop=before]::after { top: 0; }
+.tracks li[data-drop=after]::after { bottom: 0; }
+.tracks li.active > .pointer { pointer-events: none; }
 .empty { padding: 40px 0; text-align: center; font-family: var(--display); font-size: var(--fs-base); line-height: 1.8; color: var(--ink-soft); }
 .crate-foot { display: flex; align-items: center; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--edge); }
 
@@ -463,7 +466,7 @@ button.hint.primary:hover:enabled { color: var(--on-accent); filter: brightness(
   .request { height: 54px; }
   .request button { height: 39px; }
   .track-delete { width: 44px; height: 44px; opacity: 1; }
-  .play-hint { display: none; }
+  .track-grip { width: 44px; }
   .choice { min-height: 44px; }
 }
 /* Press squashes and springs back. No hover wiggle: NH menus don't move under the cursor (DESIGN-v2.md 9). */
