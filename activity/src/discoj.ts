@@ -68,6 +68,7 @@ export class Discoj {
   private adding = false;
   private deleting = false;
   private needsReconnect = false;
+  private starting = false;
   private loading: PendingTrack | null = null;
   private volumeDraft: number | null = null;
   private volumeQueued = false;
@@ -88,7 +89,7 @@ export class Discoj {
   private connectionHealth = new PlaybackConnection();
   private healthTimer?: ReturnType<typeof setTimeout>;
   private transition = new PlaybackTransition();
-  private stateRead = new FreshRead(() => this.api<Snapshot>(Date.now() - this.lastLiveAt < 25000 ? 'state?queueOnly=1' : 'state'));
+  private stateRead = this.createStateRead();
   private listeners = new Set<() => void>();
   private view: View = this.compute();
 
@@ -138,15 +139,16 @@ export class Discoj {
   }
 
   private async api<T>(path: string, body?: object, authenticated = true): Promise<T> {
+    const session = this.session;
     const response = await fetch('/api/' + path, {
       method: body ? 'POST' : 'GET', cache: 'no-store',
-      headers: {...(body ? {'Content-Type': 'application/json'} : {}), ...(authenticated ? {Authorization: 'Bearer ' + this.session} : {})},
+      headers: {...(body ? {'Content-Type': 'application/json'} : {}), ...(authenticated ? {Authorization: 'Bearer ' + session} : {})},
       ...(body ? {body: JSON.stringify(body)} : {}), signal: AbortSignal.timeout(path === 'control' ? 45000 : 20000),
     });
+    if ([401, 403].includes(response.status) && authenticated && session && session === this.session) this.invalidateConnection();
     let data;
     try { data = await response.json(); } catch { throw new Error('서버에 연결하지 못했어요. 잠시 후 다시 시도해주세요.'); }
     if (!response.ok) {
-      if ([401, 403].includes(response.status) && authenticated) this.invalidateConnection();
       throw Object.assign(new Error(data.message || '요청을 처리하지 못했어요.'), {status: response.status});
     }
     return data as T;
@@ -173,11 +175,15 @@ export class Discoj {
     this.emit();
   }
 
+  private createStateRead() {
+    return new FreshRead(() => this.api<Snapshot>(Date.now() - this.lastLiveAt < 25000 ? 'state?queueOnly=1' : 'state'));
+  }
+
   private invalidateConnection() {
     this.session = null; this.needsReconnect = true;
     ++this.liveGeneration; this.liveConnection?.abort(); this.lastLiveAt = 0;
     this.connectionHealth.reset(); clearTimeout(this.healthTimer);
-    this.online = false; this.emit();
+    this.online = false; this.setNotice('인증 또는 채널 권한을 다시 확인해주세요.', true);
   }
 
   private confirmConnection() {
@@ -189,14 +195,17 @@ export class Discoj {
   }
 
   private async refresh(manual = false, force = false) {
-    if (!this.session) return;
+    const session = this.session;
+    if (!session) return;
     try {
       const data = await this.stateRead.run(manual || force);
+      if (session !== this.session) return;
       if (data.observedAt !== undefined) this.confirmConnection();
       else this.online = Boolean(this.session && this.connectionHealth.healthy);
       this.render({...this.snapshot, ...data} as Snapshot);
       if (manual) this.setNotice('');
     } catch (error) {
+      if (session !== this.session) return;
       this.online = Boolean(this.session && this.connectionHealth.healthy);
       if (!this.online) this.transition.clear();
       if (this.snapshot) this.render(this.snapshot);
@@ -223,9 +232,9 @@ export class Discoj {
         const response = await fetch('/api/playback-events', {
           headers: {Authorization: 'Bearer ' + this.session}, cache: 'no-store', signal: controller.signal,
         });
+        if (generation !== this.liveGeneration) return;
         if ([401, 403].includes(response.status)) {
           this.invalidateConnection();
-          this.setNotice('인증 또는 채널 권한을 다시 확인해주세요.', true);
           return;
         }
         if (!response.ok || !response.body) throw new Error('재생 상태 연결을 확인해주세요.');
@@ -358,14 +367,17 @@ export class Discoj {
   resume = () => { if (this.session && this.session !== 'preview') void this.poll(); };
 
   start = async () => {
+    if (this.starting) return;
     this.transition.clear(); this.loading = null;
     this.connectionHealth.reset(); clearTimeout(this.healthTimer);
     ++this.liveGeneration; this.liveConnection?.abort(); this.lastPlaybackAt = -1; this.lastLiveAt = 0;
     ++this.pollGeneration; clearTimeout(this.timer); this.session = null; this.online = false;
+    this.stateRead = this.createStateRead();
     this.needsReconnect = false;
     if (!new URLSearchParams(location.search).has('frame_id')) {
       this.setNotice('Discord의 앱 → 디스코제이 → 실행으로 열어주세요.'); return;
     }
+    this.starting = true;
     this.setNotice('Discord 사용자 인증 중…');
     try {
       this.sdk ||= new DiscordSDK(clientId);
@@ -380,7 +392,7 @@ export class Discoj {
     } catch (error) {
       this.session = null; this.needsReconnect = true;
       this.setNotice((error as Error).message || '인증을 완료하지 못했어요.', true);
-    }
+    } finally { this.starting = false; }
   };
 
   // Lets the dev preview render without Discord; never used inside the Activity.
