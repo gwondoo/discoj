@@ -48,22 +48,27 @@ export function Player({view, app}: {view: View, app: Discoj}) {
   const heading = splitPlaylist(title);
   const playing = current?.state === 'playing';
   const repeatOne = current?.repeatMode === 'one';
+  const quiet = !spoken && (!reaction || reaction.quiet) && (status === 'playing' || status === 'paused');
+  const confirmation = Boolean(quiet && reaction?.quiet);
+  const dialogue = (
+    <Dialogue speaker="K.K." text={line} quiet={quiet} highlight={reaction?.highlight ?? (line === credit ? requester?.name : undefined)} person={line === credit}
+      system={isOffline(status) || (notice.error && Boolean(spoken))}
+      onDismiss={notice.error && !view.needsReconnect ? app.dismissNotice : undefined}>
+      {view.needsReconnect && <Choices label="다시 연결" choices={[{label: '다시 연결할게!', onSelect: app.start}]} autoFocus={false}/>}
+    </Dialogue>
+  );
 
 
   // Small windows hide K.K.'s everyday line; anything worth saying (a problem, or a 6-second
   // reaction to a request or delete) marks the card so the line shows anyway.
   return (
-    <section className="card player" aria-labelledby="now-heading" data-attention={notice.error || view.needsReconnect || !view.authenticated || (status !== 'playing' && status !== 'paused') || Boolean(reaction)}>
+    <section className="card player" aria-labelledby="now-heading" data-attention={notice.error || view.needsReconnect || !view.authenticated || (status !== 'playing' && status !== 'paused') || Boolean(reaction && !confirmation)}>
       <div className="card-head">
         {/* No status pill: K.K. says the status, the play button and record show the rest (DESIGN-v2.md 9). */}
         <h2 id="now-heading"><Icon name="disc"/>지금 듣는 곡</h2>
       </div>
       <DjBooth scene={scene} crowd={view.crowd} star={requester?.id}/>
-      <Dialogue speaker="K.K." text={line} quiet={!spoken && !reaction && (status === 'playing' || status === 'paused')} highlight={reaction?.highlight ?? (line === credit ? requester?.name : undefined)} person={line === credit}
-        system={isOffline(status) || (notice.error && Boolean(spoken))}
-        onDismiss={notice.error && !view.needsReconnect ? app.dismissNotice : undefined}>
-        {view.needsReconnect && <Choices label="다시 연결" choices={[{label: '다시 연결할게!', onSelect: app.start}]} autoFocus={false}/>}
-      </Dialogue>
+      {confirmation ? <div className="player-confirmation">{dialogue}</div> : dialogue}
       <div className="now" aria-busy={Boolean(loading)}>
         {/* "Watch on YouTube" belongs to the song, so it sits at the end of the title. */}
         <div className="now-title">

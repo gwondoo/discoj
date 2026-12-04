@@ -12,7 +12,7 @@ const clientId = '1562673893205086288';
 export interface Notice { text: string; error: boolean; temporary: boolean }
 
 // A short K.K. line after a request or removal; `highlight` is the song title inside it.
-export interface Reaction { text: string; highlight: string }
+export interface Reaction { text: string; highlight?: string; quiet?: boolean }
 
 const addLines = ['오, %s! 좋은 곡이네. 상자에 넣어둘게요.', '%s? 센스 있는데요! 곧 틀어볼게요.', '%s 신청 받았어요. 다들 좋아하겠어요!'];
 const pick = (lines: string[]) => lines[Math.floor(Math.random() * lines.length)];
@@ -328,11 +328,22 @@ export class Discoj {
 
   move = async (number: number, targetNumber: number) => {
     if (this.moving || this.adding || this.deleting || !this.session || !this.online || number === targetNumber) return;
+    if (this.session === 'preview' && this.snapshot) {
+      const items = [...this.snapshot.items];
+      const source = items.findIndex(item => item.number === number);
+      const target = items.findIndex(item => item.number === targetNumber);
+      if (source < 0 || target < 0) return;
+      items.splice(target, 0, ...items.splice(source, 1));
+      this.render({...this.snapshot, items});
+      this.react({text: '재생목록 순서를 바꿨어요.', quiet: true});
+      return;
+    }
     this.moving = true; this.setNotice('');
     try {
       const result = await this.api<ControlResult>('move', {number, targetNumber, requestId: crypto.randomUUID()});
       await this.refresh(false, true);
-      this.setNotice(result.message, !result.ok, result.ok);
+      if (result.ok) this.react({text: result.message, quiet: true});
+      else this.setNotice(result.message, true);
     } catch (error) {
       this.setNotice((error as Error).name === 'TimeoutError'
         ? '순서 변경 결과를 확인하지 못했어요. 현재 목록을 확인해주세요.'

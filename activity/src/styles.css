@@ -184,7 +184,8 @@ h1, h2, h3, p { margin: 0; }
 .dialogue .ghost { visibility: hidden; }
 .nametag { position: absolute; left: 18px; top: -13px; padding: 2px 14px; border-radius: var(--r-pill); rotate: -5deg; font-family: var(--display); font-size: var(--fs-md); color: var(--on-tag-kk); background: var(--tag-kk); }
 /* Everyday line: a low one-row bubble with the name tag inline. Reactions and errors use the full box. */
-.player > .dialogue[data-quiet] { flex-direction: row; justify-content: flex-start; align-items: center; gap: 10px; min-height: 0; margin-top: 20px; padding: 10px 24px 10px 16px; font-size: var(--fs-md); }
+.player > .dialogue[data-quiet], .player-confirmation > .dialogue { grid-area: dialogue; flex: none; flex-direction: row; justify-content: flex-start; align-items: center; gap: 10px; min-height: 0; margin-top: 20px; padding: 10px 24px 10px 16px; font-size: var(--fs-md); }
+.player-confirmation { display: contents; }
 .dialogue[data-quiet] .nametag { position: static; flex: none; padding: 1px 12px; font-size: var(--fs-sm); }
 .next { position: absolute; left: 50%; bottom: -4px; translate: -50% 0; font-size: var(--fs-sm); color: var(--next-mark); animation: nudge .8s ease-in-out infinite alternate; }
 
@@ -336,7 +337,7 @@ h1, h2, h3, p { margin: 0; }
 .track-delete { --icon: 18px; position: relative; display: grid; place-items: center; flex: 0 0 auto; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); opacity: .6; }
 .tracks li:hover .track-delete, .tracks li:focus-within .track-delete { opacity: 1; }
 .track-delete:hover:enabled { background: var(--danger-soft); color: var(--danger-dark); }
-.track-grip { --icon: 19px; flex: none; display: grid; place-items: center; width: 32px; height: 44px; padding: 0; border: 0; border-radius: var(--r-sm); background: none; color: var(--ink-soft); cursor: grab; touch-action: none; }
+.track-grip { --icon: 19px; position: relative; flex: none; display: grid; place-items: center; width: 32px; height: 44px; padding: 0; border: 0; border-radius: var(--r-sm); background: none; color: var(--ink-soft); cursor: grab; touch-action: none; }
 .track-grip[aria-disabled=true] { opacity: .4; cursor: default; }
 .track-grip:active { cursor: grabbing; }
 .track-grip svg { stroke-width: 3.5; }
@@ -545,15 +546,21 @@ button.hint.primary:hover:enabled { color: var(--on-accent); filter: brightness(
   .desktop-layout { --stage-h: clamp(80px, calc(100dvh - 345px), 220px); }
   .desktop-layout .player[data-attention=false] > .dialogue { display: none; }
 }
+/* Where desktop hides its usual dialogue, place confirmations over the stage edge. */
+@media (min-width: 860px) and (max-height: 720px), (max-width: 859px) {
+  .desktop-layout .player-confirmation { display: block; position: relative; height: 0; z-index: 3; }
+  .desktop-layout .player-confirmation > .dialogue { position: absolute; bottom: 0; margin: 0; }
+}
 /* Short popups: stage left, current track and controls right; crate below. */
 @media (min-width: 420px) and (max-height: 560px) {
   .desktop-layout { --head-h: 40px; --pad: 12px; --gap: 12px; }
   .desktop-layout #root { display: block; height: auto; max-width: 1160px; padding: 0 14px 14px; }
   .desktop-layout .topbar { height: 40px; grid-template-columns: 1fr auto; }
   .desktop-layout .workspace { grid-template-columns: minmax(0, 1fr); }
-  .desktop-layout .player { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "head head" "booth ." "booth dialogue" "booth now" "booth progress" "booth transport" "booth ."; grid-template-rows: auto 1fr auto auto auto auto 1fr; gap: 0 18px; }
+  .desktop-layout .player { --popup-stage-h: clamp(110px, calc(100dvh - 140px), 220px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "head head" "booth ." "booth dialogue" "booth now" "booth progress" "booth transport" "booth ."; grid-template-rows: auto 1fr auto auto auto auto 1fr; gap: 0 18px; }
   .desktop-layout .player > .card-head { grid-area: head; }
-  .desktop-layout .player > .booth { grid-area: booth; height: clamp(110px, calc(100dvh - 140px), 220px); min-height: 0; margin-top: 10px; }
+  .desktop-layout .player > .booth { grid-area: booth; height: var(--popup-stage-h); min-height: 0; margin-top: 10px; }
+  .desktop-layout .player-confirmation { grid-area: booth; align-self: start; top: calc(10px + var(--popup-stage-h)); }
   .desktop-layout .player > .dialogue { grid-area: dialogue; margin-top: 18px; padding: 16px 14px 10px; }
   .desktop-layout .player > .dialogue:has(.dialogue-dismiss) { padding-right: 66px; }
   .desktop-layout .player[data-attention=false] > .dialogue { display: none; }
